@@ -14,6 +14,7 @@ $component-name: map.get($components-names, vv-badge);
 	);
 }
 
+@if component-enabled(vv-badge, $components-exclude) {
 @include layer(themes, $use-css-layers, $layer-prefix) {
 	:where(:host, :root, .theme):not(.theme--light) {
 		@media (prefers-color-scheme: dark) {
@@ -24,4 +25,5 @@ $component-name: map.get($components-names, vv-badge);
 	:where(.theme.theme--dark) {
 		@include theme-dark-vv-badge;
 	}
+}
 }

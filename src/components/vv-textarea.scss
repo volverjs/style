@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-textarea, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-textarea);
 $component-map: $vv-textarea;
@@ -22,4 +23,5 @@ $component-map: $vv-textarea;
 	$zero-specificity: $zero-specificity-for-components
 );
 
+}
 }

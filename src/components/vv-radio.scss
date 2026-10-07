@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-radio, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-radio);
 $component-map: $vv-radio;
@@ -20,4 +21,5 @@ $component-selector: '.#{ $component-name}';
 	) {
 		@extend %#{$component-name}--disabled !optional;
 	}
+}
 }

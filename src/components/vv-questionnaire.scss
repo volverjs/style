@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-questionnaire, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-questionnaire);
 $component-map: $vv-questionnaire;
@@ -25,4 +26,5 @@ $component-selector: '.#{ $component-name}';
 	margin-block-end: var(--spacing-4);
 }
 
+}
 }

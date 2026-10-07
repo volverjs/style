@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-input-text, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-input-text);
 $component-map: $vv-input-text;
@@ -72,4 +73,5 @@ $-auto-width-dirty: map.get($component-map, 'modifier', 'auto-width', 'modifier'
 	padding-bottom: map.get($-auto-width-dirty, 'inner', [padding-bottom]);
 }
 
+}
 }

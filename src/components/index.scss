@@ -1,3 +1,4 @@
+@use '../context' as *;
 @use 'vv-accordion';
 @use 'vv-accordion-group';
 @use 'vv-alert';
@@ -58,3 +59,4 @@
 @use 'vv-kbd-group';
 @use 'vv-popover';
 @use 'vv-sidebar';
+@include assert-components-exclude($components-exclude, $components-names);

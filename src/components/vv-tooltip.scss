@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-tooltip, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-tooltip);
 $component-map: $vv-tooltip;
@@ -43,4 +44,5 @@ $-dropdown-item: '.#{map.get($components-names, vv-dropdown)}__item';
 	@extend %vv-tooltip--visible !optional;
 }
 
+}
 }

@@ -2,6 +2,7 @@
 @use 'sass:meta';
 @use '../context' as *;
 
+@if component-enabled(vv-dropdown-option, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-dropdown-option);
 $component-map: $vv-dropdown-option;
@@ -102,4 +103,5 @@ $dropdown-component-name: map.get($components-names, vv-dropdown);
 	}
 }
 
+}
 }

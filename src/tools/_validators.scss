@@ -3,6 +3,19 @@
 @use 'sass:math';
 @use 'functions' as *;
 
+// Check that every name listed in $components-exclude is a component, so a
+// typo cannot pass for an exclusion. Called by the entries that load every
+// component, where the list is read after a consumer may have assigned it
+// (`context.$components-exclude: ...` before `@use 'scss'`), which a check in
+// the configuration itself would run too early to see.
+@mixin assert-components-exclude($exclude, $names) {
+	@each $name in $exclude {
+		@if not map.has-key($names, $name) {
+			@error '$components-exclude: #{$name} is not a component, the names are the keys of $components-names, such as vv-bubble';
+		}
+	}
+}
+
 // Check ascending order
 // Used to ensure the breakpoints are ordered ascending.
 @mixin assert-ascending($map, $map-name) {

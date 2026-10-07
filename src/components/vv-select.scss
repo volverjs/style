@@ -5,6 +5,7 @@
 @use '../context' as *;
 @use '../tools/mixin-modules/states';
 
+@if component-enabled(vv-select, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-select);
 $component-map: $vv-select;
@@ -317,4 +318,5 @@ $-tile-surface: map.get($vv-avatar, 'modifier', 'surface', 'background-color');
 	}
 }
 
+}
 }

@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-dropdown-action, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-dropdown-action);
 $component-map: $vv-dropdown-action;
@@ -13,4 +14,5 @@ $component-map: $vv-dropdown-action;
 	$bps: $breakpoints
 );
 
+}
 }

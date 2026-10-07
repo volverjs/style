@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-progress, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-progress);
 $component-map: $vv-progress;
@@ -13,4 +14,5 @@ $component-map: $vv-progress;
 	$bps: $breakpoints
 );
 
+}
 }

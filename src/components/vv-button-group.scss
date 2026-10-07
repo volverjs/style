@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-button-group, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-button-group);
 $component-map: $vv-button-group;
@@ -112,4 +113,5 @@ $button-component-selector: '.' + $button-component-name;
 	}
 }
 
+}
 }

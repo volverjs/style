@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-dialog, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-dialog);
 $component-map: $vv-dialog;
@@ -26,4 +27,5 @@ $component-selector: '.#{ $component-name}';
 	}
 }
 
+}
 }
