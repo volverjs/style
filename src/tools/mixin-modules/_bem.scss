@@ -262,6 +262,8 @@ $-state-block: null;
 		@each $item, $value in map.get($map, $key) {
 			$selector: $block + '--' + $item;
 
+			// `$prefix` names `$map`, the block or the modifier this one is
+			// nested in: see `$owner` in `spread-map-into-attrs`
 			%#{$prefix + '--' + $item} {
 				@include spread-map-into-attrs(
 					$original: $original,
@@ -270,7 +272,8 @@ $-state-block: null;
 					$variant: #{$key}-#{$item},
 					$deep: true,
 					$ignore: ('state', 'breakpoint', 'element', 'modifier'),
-					$use-custom-props: $use-custom-props
+					$use-custom-props: $use-custom-props,
+					$owner: $map
 				);
 			}
 
@@ -542,15 +545,19 @@ $-state-block: null;
 
 				$selector: list-to-string($selectors);
 
+				// The breakpoints of the state are emitted below, in their
+				// media queries: spread here they applied at every width.
+				// `$prefix` names `$map`, the map the state belongs to.
 				%#{$prefix + '--' + $state} {
 					@include spread-map-into-attrs(
 						$original: $original,
 						$map: $value,
 						$prefix: $prefix,
 						$variant: #{$key}-#{$state},
-						$ignore: ('element'),
+						$ignore: ('element', 'breakpoint'),
 						$deep: true,
-						$use-custom-props: $use-custom-props
+						$use-custom-props: $use-custom-props,
+						$owner: $map
 					);
 				}
 
@@ -673,7 +680,8 @@ $-state-block: null;
 									$prefix: $prefix,
 									$variant: #{$key}-#{$breakpoint},
 									$deep: true,
-									$use-custom-props: $use-custom-props
+									$use-custom-props: $use-custom-props,
+									$owner: $map
 								);
 							}
 						}
@@ -688,7 +696,8 @@ $-state-block: null;
 									$prefix: $prefix,
 									$variant: #{$key}-#{$breakpoint},
 									$deep: true,
-									$use-custom-props: $use-custom-props
+									$use-custom-props: $use-custom-props,
+									$owner: $map
 								);
 							}
 						}
@@ -703,7 +712,8 @@ $-state-block: null;
 									$prefix: $prefix,
 									$variant: #{$key}-#{$breakpoint},
 									$deep: true,
-									$use-custom-props: $use-custom-props
+									$use-custom-props: $use-custom-props,
+									$owner: $map
 								);
 							}
 						}
@@ -718,7 +728,8 @@ $-state-block: null;
 							$prefix: $prefix,
 							$variant: #{$key}-#{$breakpoint},
 							$deep: true,
-							$use-custom-props: $use-custom-props
+							$use-custom-props: $use-custom-props,
+							$owner: $map
 						);
 					}
 				}
@@ -773,12 +784,14 @@ $-state-block: null;
 					}
 
 					@include wrap-with-where($selector, $enabled: $zero-specificity) {
+						// The breakpoints are emitted below, in their media
+						// queries, as for a state
 						@include spread-map-into-attrs(
 							$map: $value,
 							$prefix: $prefix,
 							$variant: #{$key}-#{$transition}-#{$state},
 							$deep: true,
-							$ignore: ('element'),
+							$ignore: ('element', 'breakpoint'),
 							$use-custom-props: $use-custom-props,
 							$bps: $bps
 						);
