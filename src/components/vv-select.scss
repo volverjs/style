@@ -117,4 +117,15 @@ $-value: '.#{$component-name}__value';
 	grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr);
 }
 
+// An icon on the tile of the value or of a badge, as on the tile of an
+// option of `vv-dropdown-option`, see there
+@include wrap-with-where(
+	$selector: ':is(#{$-value}-media, .#{$component-name}__badge-media) > .#{map.get($components-names, vv-avatar)} > :where(svg, [data-icon])',
+	$enabled: $zero-specificity-for-components
+) {
+	font-size: 1.4em;
+	inline-size: 1em;
+	block-size: 1em;
+}
+
 }
