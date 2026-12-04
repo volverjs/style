@@ -178,10 +178,17 @@ $vv-dropdown: (
 					outline: var(--spacing-2) solid var(--color-brand-graphic),
 					outline-offset: calc(var(--spacing-2) * -1),
 				),
+				// The rows are neutral here: the description keeps its grey,
+				// where the tinted rows of the default give it their role
 				state: (
 					focus-visible: (
 						background-color: var(--color-surface-1),
 						color: var(--color-word-1),
+						element: (
+							description: (
+								color: var(--color-word-3),
+							),
+						),
 					),
 					// A mask over `currentcolor` rather than the background
 					// image of the checkbox, which carries a colour of its own
@@ -190,6 +197,11 @@ $vv-dropdown: (
 						font-weight: var(--font-medium),
 						background-color: var(--color-surface-1),
 						color: var(--color-word-1),
+						element: (
+							description: (
+								color: var(--color-word-3),
+							),
+						),
 						pseudo: (
 							after: (
 								flex-shrink: 0,
@@ -212,6 +224,11 @@ $vv-dropdown: (
 							focus-visible: (
 								background-color: var(--color-surface-1),
 								color: var(--color-word-1),
+								element: (
+									description: (
+										color: var(--color-word-3),
+									),
+								),
 							),
 						),
 					),
