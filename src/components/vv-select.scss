@@ -129,9 +129,15 @@ $-value: '.#{$component-name}__value';
 // the description falls to 4.19:1 in the dark theme with a violet tint. A
 // state that changes the surface changes the role of the text with it, so the
 // description takes `word-1` there (6.3:1). The map cannot reach an element
-// of the block from the state of another element.
+// of the block from the state of another element. The description is reached
+// through the control of the field, a child of the wrapper or of its
+// `__inner`, so a select in the content of a slot keeps its own until its own
+// wrapper is under the pointer.
+$-hovered-wrapper: '.#{$component-name}__wrapper:hover';
+$-hovered-value: '.#{$component-name}__input > #{$-value} > #{$-value}-description';
+
 @include wrap-with-where(
-	$selector: '.#{$component-name}__wrapper:hover #{$-value}-description',
+	$selector: '#{$-hovered-wrapper} > #{$-hovered-value}, #{$-hovered-wrapper} > .#{$component-name}__inner > #{$-hovered-value}',
 	$enabled: $zero-specificity-for-components
 ) {
 	color: var(--color-word-1);
