@@ -561,7 +561,7 @@ Elements: list† `> :is(ol, ul)` (give the list its class inside `.preflight`, 
 | component | elements | modifiers |
 |---|---|---|
 | vv-badge | button† `> button` | `action` `sm` `rounded` `white` `black` `danger` `success` `warning` `info` `accent` `gray` `outline` `ghost` (brand is the default) |
-| vv-avatar | badge† `> sup`, badge-bottom† `> sub`, image† `> img` | `rounded` `square` `bordered` `md` `lg` `transparent` `surface` `danger` `success` `warning` `info` `accent` `gray` `ring` |
+| vv-avatar | badge† `> sup`, badge-bottom† `> sub`, image† `> img` | `rounded` `square` `bordered` `sm` `md` `lg` `transparent` `surface` `danger` `success` `warning` `info` `accent` `gray` `ring` |
 | vv-avatar-group | item† `> *`, item-not-first† | `tight` `relaxed` |
 
 ## vv-tooltip, vv-progress, vv-skeleton, vv-breadcrumb, vv-text

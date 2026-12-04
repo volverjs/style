@@ -35,7 +35,7 @@ Add `vv-avatar--ring` to display a ring avatar.
 <code-editor resource-folder="avatar" resource-name="ring" class="mb-lg"></code-editor>
 
 ### Sizes
-Add `vv-avatar--md` or `vv-avatar--lg` modifiers to display an avatar in different sizes.
+Add `vv-avatar--sm`, `vv-avatar--md` or `vv-avatar--lg` modifiers to display an avatar in different sizes. `vv-avatar--sm`, 20 pixels, is the tile of a chosen option on one line, in a closed field or in a badge.
 
 <code-editor resource-folder="avatar" resource-name="sizing"></code-editor>
 
