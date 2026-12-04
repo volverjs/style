@@ -124,6 +124,19 @@ $-value: '.#{$component-name}__value';
 	grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr);
 }
 
+// Under the pointer the wrapper of a filled field goes to
+// `--input-background-color-hover`, `--color-surface-3`, where the `word-2` of
+// the description falls to 4.19:1 in the dark theme with a violet tint. A
+// state that changes the surface changes the role of the text with it, so the
+// description takes `word-1` there (6.3:1). The map cannot reach an element
+// of the block from the state of another element.
+@include wrap-with-where(
+	$selector: '.#{$component-name}__wrapper:hover #{$-value}-description',
+	$enabled: $zero-specificity-for-components
+) {
+	color: var(--color-word-1);
+}
+
 // An icon on the tile of the value or of a badge, as on the tile of an
 // option of `vv-dropdown-option`, see there
 @include wrap-with-where(
