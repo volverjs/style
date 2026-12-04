@@ -44,6 +44,30 @@ $dropdown-component-name: map.get($components-names, vv-dropdown);
 			$bps: $breakpoints
 		);
 
+		// The ring of the keyboard focus, on the `:focus-visible`
+		// pseudo-class alone. The `focus-visible` class follows the pointer
+		// too: `@volverjs/ui-vue` sets it whenever the option has the focus,
+		// and a combobox moves the focus to the option under the pointer
+		// (`focusOnHover`). The pseudo-class stays off for a pointer and a
+		// touch that move the focus, and is on after the arrow keys (Chrome
+		// 158, 2026-12-04). After keys or typing it stays on while the
+		// pointer moves the focus, until a click: the ring still marks the
+		// option the focus is on.
+		$keyboard-focus: map.get($option-map, '_keyboard-focus');
+
+		@if $keyboard-focus {
+			@include wrap-with-where(
+				$selector: '#{$context} #{$component-selector}:focus-visible',
+				$enabled: $zero-specificity-for-components
+			) {
+				@include spread-map-into-attrs(
+					$map: $keyboard-focus,
+					$prefix: $component-name,
+					$use-custom-props: false
+				);
+			}
+		}
+
 		// A mark drawn at the end of a chosen row, the check of `quiet`, is
 		// pushed there by `margin-inline-start: auto`. The hint is pushed
 		// the same way, and two automatic margins split the free room: the

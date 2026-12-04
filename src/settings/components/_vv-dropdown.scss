@@ -169,6 +169,15 @@ $vv-dropdown: (
 			// later rule wins, so this map is emitted by the entry of the
 			// option, after its own rules, under `.vv-dropdown--quiet`.
 			_option: (
+				// The ring of the focus of `vv-item`, for the keyboard alone:
+				// the entry of the option emits it on the `:focus-visible`
+				// pseudo-class, never on the `focus-visible` class, which
+				// `@volverjs/ui-vue` sets on the option the pointer moves
+				// the focus to as well
+				_keyboard-focus: (
+					outline: var(--spacing-2) solid var(--color-brand-graphic),
+					outline-offset: calc(var(--spacing-2) * -1),
+				),
 				state: (
 					focus-visible: (
 						background-color: var(--color-surface-1),

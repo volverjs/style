@@ -466,8 +466,9 @@ the `__list` class). Items are `vv-dropdown-action` (buttons) or `vv-dropdown-op
 An option that stands for a record takes the anatomy of `vv-item`, one line each, and
 centres its children when it has a `__media`. `vv-dropdown--quiet` draws the choice as
 `vv-item` does: the chosen option on `--color-surface-1` in `--font-medium` with a check at
-the end of the row (its `::after`, after the hint), the focus on the same surface, no red
-for `--unselectable`, and the list on `--color-surface`.
+the end of the row (its `::after`, after the hint), the focus on the same surface with an
+inset `--color-brand-graphic` ring on keyboard focus (`:focus-visible`, not the class), no
+red for `--unselectable`, and the list on `--color-surface`.
 
 ```html
 <div class="vv-dropdown vv-dropdown--quiet">
