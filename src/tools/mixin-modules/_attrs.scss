@@ -72,6 +72,15 @@ $-element-backed-pseudo-elements: (details-content);
 // @param {List} $ignore - Keys to ignore
 // @param {Bool} $use-custom-props - Whether to use CSS custom properties
 // @param {Map} $bps - Breakpoints map
+// @param {Map} $owner - The map `$prefix` names, when it is not `$original`
+
+// With custom properties, a declaration whose property `$original` declares
+// too reassigns `--<prefix>-<property>` instead of writing the property, so
+// that it reaches the rule that reads it. Only the map `$prefix` names has a
+// rule that reads that property: a state of a modifier reassigned
+// `--<block>-modifier-<name>-color` when the block declared `color` and the
+// modifier did not, and nothing read it. With `$owner` the property is
+// reassigned only when that map declares it as well, and written otherwise.
 @mixin spread-map-into-attrs(
 	$original: (),
 	$map: (),
@@ -81,7 +90,8 @@ $-element-backed-pseudo-elements: (details-content);
 	$deep: false,
 	$ignore: (),
 	$use-custom-props: true,
-	$bps: (xxs: 0)
+	$bps: (xxs: 0),
+	$owner: null
 ) {
 	@if meta.type-of($map) == 'map' and $prefix != '' {
 		@each $key, $value in $map {
@@ -100,6 +110,14 @@ $-element-backed-pseudo-elements: (details-content);
 						$nested-original: ();
 					}
 
+					// The owner one level down, as the reference map: null
+					// stays null, a missing key becomes an empty map
+					$nested-owner: null;
+
+					@if $owner {
+						$nested-owner: map.get($owner, $key) or ();
+					}
+
 					$nested-key: $key;
 
 					@if $postfix != '' {
@@ -116,6 +134,12 @@ $-element-backed-pseudo-elements: (details-content);
 									$pseudo-original: (
 										map.get($nested-original, $pseudo-element)
 									);
+									$pseudo-owner: null;
+
+									@if $nested-owner {
+										$pseudo-owner: map.get($nested-owner, $pseudo-element) or ();
+									}
+
 									$pseudo-key: pseudo-#{$pseudo-element};
 
 									@include pseudo-element-placeholder($pseudo-element) {
@@ -136,7 +160,8 @@ $-element-backed-pseudo-elements: (details-content);
 											$variant: $variant,
 											$postfix: $pseudo-key,
 											$deep: true,
-											$use-custom-props: $use-custom-props
+											$use-custom-props: $use-custom-props,
+											$owner: $pseudo-owner
 										);
 									}
 								}
@@ -150,7 +175,8 @@ $-element-backed-pseudo-elements: (details-content);
 							$variant: $variant,
 							$postfix: $nested-key,
 							$deep: true,
-							$use-custom-props: $use-custom-props
+							$use-custom-props: $use-custom-props,
+							$owner: $nested-owner
 						);
 					}
 				} @else if meta.type-of($value) != 'map' and string.slice(meta.inspect($key), 1, 1) != '_' {
@@ -183,8 +209,14 @@ $-element-backed-pseudo-elements: (details-content);
 						// name with the map of the Vue transitions, and
 						// reassigned a `--vv-*-transition` that nothing reads
 						$original-value: map.get($original, $key);
+						$reassign: $original-value and meta.type-of($original-value) != 'map';
 
-						@if $original-value and meta.type-of($original-value) != 'map' {
+						@if $reassign and $owner {
+							$owner-value: map.get($owner, $key);
+							$reassign: $owner-value and meta.type-of($owner-value) != 'map';
+						}
+
+						@if $reassign {
 							#{$prop-to-replace}: var(#{$prop-to-replace-with});
 						} @else {
 							#{$key}: var(#{$prop-to-replace-with});
