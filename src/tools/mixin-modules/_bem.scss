@@ -90,12 +90,20 @@ $-state-block: null;
 		// it an ancestor: the `$modifier` of the walks below is written in
 		// front of the block in the same way, so the walks need no change. The
 		// elements nest under the block in its context, as they do under a
-		// modifier of the block.
+		// modifier of the block. A list of contexts goes in `:is()`, or the
+		// block would follow its last entry alone and the entries before it
+		// would be styled themselves (AGENTS.md, a selector list is not a
+		// selector).
 		$ancestor: '';
 		$element-parent: null;
 
 		@if $context != '' {
 			$ancestor: '#{$context} ';
+
+			@if list.length(selector.parse($context)) > 1 {
+				$ancestor: ':is(#{$context}) ';
+			}
+
 			$element-parent: '#{$ancestor}#{$selector}';
 
 			@if map.has-key($map, $transitions-key) {
@@ -195,6 +203,7 @@ $-state-block: null;
 				@include spread-map-into-transitions(
 					$map: $map,
 					$prefix: $prefix,
+					$class: $block,
 					$key: $transitions-key,
 					$block: $selector,
 					$use-custom-props: $use-custom-props,
@@ -729,10 +738,18 @@ $-state-block: null;
 	$block: null,
 	$use-custom-props: true,
 	$zero-specificity: true,
-	$bps: (xxs: 0)
+	$bps: (xxs: 0),
+	$class: null
 ) {
 	@if not $block {
 		$block: &;
+	}
+
+	// The name in the classes of the transitions, the block's: `$prefix`
+	// names the custom properties, and differs from the block for a second
+	// map of the same block (see `$prefix` in `spread-map-into-bem`)
+	@if not $class {
+		$class: $prefix;
 	}
 
 	@if meta.type-of(map.get($map, $key)) == 'map' {
@@ -743,8 +760,8 @@ $-state-block: null;
 				{
 					$selector: '.#{$transition}';
 
-					@if $prefix != '' {
-						$selector: '.#{$prefix}--#{$transition}';
+					@if $class != '' {
+						$selector: '.#{$class}--#{$transition}';
 					}
 
 					@if $state == 'active' {
