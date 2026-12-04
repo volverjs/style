@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.37]
+
+### Changed
+
+* The description of a `vv-item` row, of a `vv-dropdown-option` and of the chosen value of a `vv-select` is drawn in `--color-word-2` instead of `--color-word-3`. `word-3` keeps 4.5:1 on the plain surface alone: in the dark theme it fell to 4.12:1 on `--color-surface-1`, where a row or a field sits, and 3.58:1 on `--color-surface-2`, a hovered or chosen row; with a brand of a violet hue, which tints the neutrals, to 3.54:1 and 3.10:1. 12px text needs 4.5:1. `word-2` keeps it down to `--color-surface-2` in both themes, for the default tint and for `#140e33`: 5.38:1 on `surface-2` in the dark theme, 6.79:1 in the light one. It is short of it on `--color-surface-3` in the dark theme only, the surface of a filled field under the pointer (4.52:1, 4.19:1 with `#140e33`). The tinted rows of `vv-dropdown-option` keep the readable role of their surface. The tokens do not change, so `--color-word-3` is still under 4.5:1 on those surfaces wherever an application or another component writes text in it, such as the `note` of `vv-item`.
+
 ## [0.1.36] - 2026-12-04
 
 ### Added

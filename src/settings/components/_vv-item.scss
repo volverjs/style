@@ -78,10 +78,12 @@ $vv-item: (
 			text-overflow: ellipsis,
 			white-space: nowrap,
 		),
+		// `word-2`: `word-3` falls under 4.5:1 on the surfaces of a row in
+		// the dark theme, down to 3.1:1, see the changelog of 0.1.37
 		description: (
 			display: -webkit-box,
 			overflow: hidden,
-			color: var(--color-word-3),
+			color: var(--color-word-2),
 			font-size: var(--text-12),
 			line-height: var(--leading-normal),
 			-webkit-box-orient: vertical,

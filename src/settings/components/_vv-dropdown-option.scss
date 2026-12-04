@@ -88,7 +88,8 @@ $vv-dropdown-option: (
 		// the list does not jump from a row to the next. An option with a
 		// `media` centres its children, see the entry. The description keeps
 		// its weight on a chosen row, as the hint does: the step of weight is
-		// the title's.
+		// the title's. It is `word-2`, as in `vv-item`: `word-3` falls under
+		// 4.5:1 on the surfaces of a row in the dark theme.
 		media: (
 			display: flex,
 			flex-shrink: 0,
@@ -112,7 +113,7 @@ $vv-dropdown-option: (
 		),
 		description: (
 			overflow: hidden,
-			color: var(--color-word-3),
+			color: var(--color-word-2),
 			font-size: var(--text-12),
 			font-weight: var(--font-normal),
 			line-height: var(--leading-normal),
