@@ -44,6 +44,20 @@ $-state-block: null;
 // @param {Bool} $zero-specificity - Whether to wrap in :where()
 // @param {Bool} $custom-* - Flags to skip specific parts
 // @param {Map} $bps - Breakpoints map
+// @param {String} $prefix - Name of the placeholders and of the custom
+//   properties, the block by default
+// @param {String} $context - A selector every rule of the map is emitted
+//   under, as an ancestor of the block
+
+// `$context` gives a block a second look inside another block:
+// `vv-dropdown-option` emits the `_option` map of the `quiet` modifier of
+// `vv-dropdown` with `$context: '.vv-dropdown--quiet'`. The second map needs a
+// `$prefix` of its own: under the name of the block its placeholders would
+// merge with those of the first map through `@extend`, and its custom
+// properties would overwrite them at the root. It reads the suffixes of its
+// own `_states`, not those of the first map. A map with transitions is
+// refused: their selectors are classes of their own, not the block, and the
+// context would not reach them.
 @mixin spread-map-into-bem(
 	$map,
 	$block: '',
@@ -61,10 +75,41 @@ $-state-block: null;
 	$custom-states: false,
 	$custom-breakpoints: false,
 	$custom-transitions: false,
-	$bps: (xxs: 0)
+	$bps: (xxs: 0),
+	$prefix: '',
+	$context: ''
 ) {
 	@if meta.type-of($map) == 'map' and $block != '' {
 		$selector: '.' + $block;
+
+		@if $prefix == '' {
+			$prefix: $block;
+		}
+
+		// The context glued in front of the block, with the space that makes
+		// it an ancestor: the `$modifier` of the walks below is written in
+		// front of the block in the same way, so the walks need no change. The
+		// elements nest under the block in its context, as they do under a
+		// modifier of the block. A list of contexts goes in `:is()`, or the
+		// block would follow its last entry alone and the entries before it
+		// would be styled themselves (AGENTS.md, a selector list is not a
+		// selector).
+		$ancestor: '';
+		$element-parent: null;
+
+		@if $context != '' {
+			$ancestor: '#{$context} ';
+
+			@if list.length(selector.parse($context)) > 1 {
+				$ancestor: ':is(#{$context}) ';
+			}
+
+			$element-parent: '#{$ancestor}#{$selector}';
+
+			@if map.has-key($map, $transitions-key) {
+				@error 'A map emitted in a `$context` has no transitions: #{$block} in #{$context}';
+			}
+		}
 
 		// Restored at the end, for a map emitted in the content of another
 		$outer-state-overrides: $-state-overrides;
@@ -78,7 +123,7 @@ $-state-block: null;
 				:where(:host, :root, .theme) {
 					@include spread-map-into-props(
 						$map: $map,
-						$prefix: $block,
+						$prefix: $prefix,
 						$deep: true
 					);
 				}
@@ -87,18 +132,18 @@ $-state-block: null;
 
 		// block
 		@if not $custom-block {
-			%#{$block} {
+			%#{$prefix} {
 				@include spread-map-into-attrs(
 					$map: $map,
-					$prefix: $block,
+					$prefix: $prefix,
 					$use-custom-props: $use-custom-props
 				);
 
 				@content;
 			}
 
-			@include wrap-with-where($selector: $selector, $enabled: $zero-specificity) {
-				@extend %#{$block};
+			@include wrap-with-where($selector: '#{$ancestor}#{$selector}', $enabled: $zero-specificity) {
+				@extend %#{$prefix};
 			}
 		} @else {
 			@content;
@@ -109,9 +154,10 @@ $-state-block: null;
 			@if map.has-key($map, $elements-key) {
 				@include spread-map-into-elements(
 					$map: $map,
-					$prefix: $block,
+					$prefix: $prefix,
 					$key: $elements-key,
 					$block: $selector,
+					$modifier: $element-parent,
 					$use-custom-props: $use-custom-props,
 					$zero-specificity: $zero-specificity,
 					$bps: $bps
@@ -124,9 +170,10 @@ $-state-block: null;
 			@if map.has-key($map, $states-key) {
 				@include spread-map-into-states(
 					$map: $map,
-					$prefix: $block,
+					$prefix: $prefix,
 					$key: $states-key,
 					$block: $selector,
+					$modifier: $ancestor,
 					$use-custom-props: $use-custom-props,
 					$zero-specificity: $zero-specificity,
 					$bps: $bps
@@ -139,9 +186,10 @@ $-state-block: null;
 			@if map.has-key($map, $modifiers-key) {
 				@include spread-map-into-modifiers(
 					$map: $map,
-					$prefix: $block,
+					$prefix: $prefix,
 					$key: $modifiers-key,
 					$block: $selector,
+					$modifier: $ancestor,
 					$use-custom-props: $use-custom-props,
 					$zero-specificity: $zero-specificity,
 					$bps: $bps
@@ -154,7 +202,8 @@ $-state-block: null;
 			@if map.has-key($map, $transitions-key) {
 				@include spread-map-into-transitions(
 					$map: $map,
-					$prefix: $block,
+					$prefix: $prefix,
+					$class: $block,
 					$key: $transitions-key,
 					$block: $selector,
 					$use-custom-props: $use-custom-props,
@@ -164,14 +213,16 @@ $-state-block: null;
 			}
 		}
 
-		// breakpoints
+		// breakpoints: the context goes into the block, not into the
+		// modifier, whose entries are compounded onto the block without a
+		// space and would lose the one that makes the context an ancestor
 		@if not $custom-breakpoints {
 			@if map.has-key($map, $breakpoints-key) {
 				@include spread-map-into-breakpoints(
 					$map: $map,
-					$prefix: $block,
+					$prefix: $prefix,
 					$key: $breakpoints-key,
-					$block: $selector,
+					$block: '#{$ancestor}#{$selector}',
 					$use-custom-props: $use-custom-props,
 					$zero-specificity: $zero-specificity,
 					$bps: $bps
@@ -687,10 +738,18 @@ $-state-block: null;
 	$block: null,
 	$use-custom-props: true,
 	$zero-specificity: true,
-	$bps: (xxs: 0)
+	$bps: (xxs: 0),
+	$class: null
 ) {
 	@if not $block {
 		$block: &;
+	}
+
+	// The name in the classes of the transitions, the block's: `$prefix`
+	// names the custom properties, and differs from the block for a second
+	// map of the same block (see `$prefix` in `spread-map-into-bem`)
+	@if not $class {
+		$class: $prefix;
 	}
 
 	@if meta.type-of(map.get($map, $key)) == 'map' {
@@ -701,8 +760,8 @@ $-state-block: null;
 				{
 					$selector: '.#{$transition}';
 
-					@if $prefix != '' {
-						$selector: '.#{$prefix}--#{$transition}';
+					@if $class != '' {
+						$selector: '.#{$class}--#{$transition}';
 					}
 
 					@if $state == 'active' {

@@ -1,9 +1,12 @@
 @use 'sass:map';
+@use 'sass:meta';
 @use '../context' as *;
 
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-dropdown-option);
 $component-map: $vv-dropdown-option;
+$component-selector: '.#{$component-name}';
+$dropdown-component-name: map.get($components-names, vv-dropdown);
 
 @include spread-map-into-bem(
 	$map: $component-map,
@@ -12,5 +15,91 @@ $component-map: $vv-dropdown-option;
 	$zero-specificity: $zero-specificity-for-components,
 	$bps: $breakpoints
 );
+
+// A tile is taller than a line of text: an option that has one centres its
+// children, where a plain option aligns its label and its hint on the
+// baseline. The map cannot say "an option that has a media".
+@include wrap-with-where(
+	$selector: '#{$component-selector}:has(> #{$component-selector}__media)',
+	$enabled: $zero-specificity-for-components
+) {
+	align-items: center;
+}
+
+// An icon on the tile of the media, for an option that stands for no record
+// ("All agents"): an icon is drawn 1em wide, the size of the initials, which
+// reads as a speck in the tile. It takes 1.4 times that size, sized through
+// its font size, so the `1em` an icon component writes on the `<svg>` and
+// the `1lh` of an icon in a `vv-badge` give the same box whichever rule
+// comes last. An avatar outside the media keeps its icon as it is.
+@include wrap-with-where(
+	$selector: '#{$component-selector}__media > .#{map.get($components-names, vv-avatar)} > :where(svg, [data-icon])',
+	$enabled: $zero-specificity-for-components
+) {
+	font-size: 1.4em;
+	inline-size: 1em;
+	block-size: 1em;
+}
+
+// The options under a modifier of the dropdown around them, `quiet`: the
+// `_option` map of that modifier in `$vv-dropdown`, emitted here so that it
+// comes after the rules of the option above (see the map).
+@each $modifier, $modifier-map in map.get($vv-dropdown, 'modifier') {
+	@if meta.type-of($modifier-map) == 'map' and map.get($modifier-map, '_option') {
+		$option-map: map.get($modifier-map, '_option');
+		$context: '.#{$dropdown-component-name}--#{$modifier}';
+
+		@include spread-map-into-bem(
+			$map: $option-map,
+			$block: $component-name,
+			$prefix: '#{$dropdown-component-name}-modifier-#{$modifier}-option',
+			$context: $context,
+			$use-custom-props: $use-custom-props-for-components,
+			$zero-specificity: $zero-specificity-for-components,
+			$bps: $breakpoints
+		);
+
+		// The ring of the keyboard focus, on the `:focus-visible`
+		// pseudo-class alone. The `focus-visible` class follows the pointer
+		// too: `@volverjs/ui-vue` sets it whenever the option has the focus,
+		// and a combobox moves the focus to the option under the pointer
+		// (`focusOnHover`). The pseudo-class stays off for a pointer and a
+		// touch that move the focus, and is on after the arrow keys (Chrome
+		// 158, 2026-12-04). After keys or typing it stays on while the
+		// pointer moves the focus, until a click: the ring still marks the
+		// option the focus is on.
+		$keyboard-focus: map.get($option-map, '_keyboard-focus');
+
+		@if $keyboard-focus {
+			@include wrap-with-where(
+				$selector: '#{$context} #{$component-selector}:focus-visible',
+				$enabled: $zero-specificity-for-components
+			) {
+				@include spread-map-into-attrs(
+					$map: $keyboard-focus,
+					$prefix: $component-name,
+					$use-custom-props: false
+				);
+			}
+		}
+
+		// A mark drawn at the end of a chosen row, the check of `quiet`, is
+		// pushed there by `margin-inline-start: auto`. The hint is pushed
+		// the same way, and two automatic margins split the free room: the
+		// hint would sit halfway along the row. With a hint, the hint takes
+		// the room and the mark follows it. The pseudo element goes outside
+		// `:where()`, which does not take one.
+		@if map.get($option-map, 'state', 'selected', 'pseudo', 'after', 'margin-inline-start') {
+			@include wrap-with-where(
+				$selector: '#{$context} #{$component-selector}:has(> #{$component-selector}__hint)',
+				$enabled: $zero-specificity-for-components
+			) {
+				&::after {
+					margin-inline-start: 0;
+				}
+			}
+		}
+	}
+}
 
 }

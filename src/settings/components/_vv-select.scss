@@ -86,6 +86,39 @@ $vv-select: (
 			white-space: nowrap,
 			overflow: hidden,
 		),
+		// The anatomy of `vv-dropdown-option` on one line, for the chosen
+		// option in the closed field: the tile, the title, then the
+		// description, which shrinks to nothing before the title loses a
+		// letter. The value lays them out in a grid, see the entry.
+		// The space between the three is a margin, not the gap of the grid:
+		// a gap stays beside a track that is empty or has shrunk to 0, and
+		// took its width from the title, see the entry
+		value-media: (
+			display: flex,
+			align-self: center,
+			margin-inline-end: var(--spacing-xs),
+		),
+		value-title: (
+			min-width: 0,
+			overflow: hidden,
+			color: var(--color-word-1),
+			text-overflow: ellipsis,
+			white-space: nowrap,
+		),
+		value-description: (
+			min-width: 0,
+			margin-inline-start: var(--spacing-xs),
+			overflow: hidden,
+			color: var(--color-word-3),
+			font-size: var(--text-12),
+			text-overflow: ellipsis,
+			white-space: nowrap,
+		),
+		// The tile before the label of a badge of a chosen option
+		badge-media: (
+			display: flex,
+			flex-shrink: 0,
+		),
 		// `&` is the block: the select of the field, not one in a slot
 		input: (
 			_alias: ':where(&__wrapper, &__inner) > select',
@@ -249,6 +282,33 @@ $vv-select: (
 						),
 						disabled: (
 							color: var(--input-placeholder-color),
+						),
+					),
+				),
+			),
+			modifier: (
+				// The checked options drawn as the chosen rows of
+				// `vv-dropdown--quiet`: a step of surface and a step of
+				// weight, with no check, which a native option cannot draw.
+				// The select goes to the plain surface, or the step would be
+				// the surface of the field at rest. `disabled` follows
+				// `checked` again, so a disabled choice keeps its colour.
+				quiet: (
+					element: (
+						input: (
+							background-color: var(--color-surface),
+						),
+						option: (
+							state: (
+								checked: (
+									font-weight: var(--font-medium),
+									color: var(--color-word-1),
+									background-color: var(--color-surface-1),
+								),
+								disabled: (
+									color: var(--input-placeholder-color),
+								),
+							),
 						),
 					),
 				),

@@ -37,6 +37,12 @@ gives the states of its block their own suffix, with `&` for the block, where th
 `vv-textarea` read `dirty` from the placeholder of their own control. It reaches a state of
 the block under any modifier, not the state of an element, and only through
 `spread-map-into-bem` and `spread-theme-component`; several suffixes for one state go in a list.
+`_option`, in a modifier of `$vv-dropdown` (`quiet`), is the look of the options under that
+modifier: the entry of `vv-dropdown-option` emits it through the `$context` of
+`spread-map-into-bem`, after the option's own rules, since the dropdown and the option load
+in either order and at zero specificity the later rule wins. Its `_keyboard-focus` is emitted
+on the `:focus-visible` pseudo-class alone: the `focus-visible` class of `@volverjs/ui-vue`
+follows the pointer too.
 
 ## Definition of done
 

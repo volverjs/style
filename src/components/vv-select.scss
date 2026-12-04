@@ -1,4 +1,7 @@
+@use 'sass:list';
 @use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
 @use '../context' as *;
 
 @include layer(components, $use-css-layers, $layer-prefix) {
@@ -86,6 +89,128 @@ $-multiple-before: '.#{$component-name}--multiple .#{$component-name}__wrapper:h
 	$enabled: $zero-specificity-for-components
 ) {
 	align-content: flex-start;
+}
+
+// A value that holds the anatomy of an option is a row: the tile centred on
+// it, the title and the description on a common baseline. A plain value keeps
+// its text. The map cannot say "a value that has a title or a media".
+
+// A grid and not a flex row: the track of the title grows to its whole width
+// before the track of the description takes any room, so the description
+// gives way first and the title is cut only when it does not fit alone. In a
+// flex row the shrink is shared in proportion, `flex: 0 1000 auto` on the
+// description included: the title still lost a fraction of a pixel, enough
+// for its ellipsis to show on a name that fitted (Chrome 158, 2026-12-04).
+// The space between the parts is the margin of the media and of the
+// description, not a gap: a gap stays beside the track of a description that
+// is not there or has shrunk to 0, and cut a title that fitted by its width.
+// A margin in an empty track is not there, and one in a track of 0 overflows
+// it and is clipped with the value.
+$-value: '.#{$component-name}__value';
+
+@include wrap-with-where(
+	$selector: '#{$-value}:has(> :is(#{$-value}-media, #{$-value}-title))',
+	$enabled: $zero-specificity-for-components
+) {
+	display: grid;
+	grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+	align-items: baseline;
+}
+
+@include wrap-with-where(
+	$selector: '#{$-value}:has(> #{$-value}-media)',
+	$enabled: $zero-specificity-for-components
+) {
+	grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr);
+}
+
+// An icon on the tile of the value or of a badge, as on the tile of an
+// option of `vv-dropdown-option`, see there
+@include wrap-with-where(
+	$selector: ':is(#{$-value}-media, .#{$component-name}__badge-media) > .#{map.get($components-names, vv-avatar)} > :where(svg, [data-icon])',
+	$enabled: $zero-specificity-for-components
+) {
+	font-size: 1.4em;
+	inline-size: 1em;
+	block-size: 1em;
+}
+
+// The tile of a badge sits 2px from the top, the bottom and the start of
+// the badge, with corners concentric with the badge's: as it came, it was
+// 1.2px from the top and the bottom, 5.6px from the start, and kept the
+// radius of an avatar. Nothing here writes a property that `vv-badge` or
+// `vv-avatar` declares on the same element, so the result does not depend on
+// which of the three files loads last, as it would at zero specificity: the
+// margins of the media make the gaps, and the badge, `inline-flex` with no
+// padding above and below, grows to the tile and its margins by itself (24px
+// instead of 22.4px). The start margin takes back the padding of the badge,
+// read from its map, in `em` of the badge, which the media inherits.
+$-badge-name: map.get($components-names, vv-badge);
+$-avatar-name: map.get($components-names, vv-avatar);
+$-badge-media: '.#{$component-name}__badge-media';
+$-badge-gap: var(--spacing-2);
+$-badge-padding: map.get($vv-badge, 'padding');
+$-badge-padding-start: list.nth($-badge-padding, 1);
+
+@if list.length($-badge-padding) == 4 {
+	$-badge-padding-start: list.nth($-badge-padding, 4);
+} @else if list.length($-badge-padding) >= 2 {
+	$-badge-padding-start: list.nth($-badge-padding, 2);
+}
+
+@include wrap-with-where(
+	$selector: $-badge-media,
+	$enabled: $zero-specificity-for-components
+) {
+	margin-block: $-badge-gap;
+	margin-inline-start: calc(#{$-badge-gap} - #{$-badge-padding-start});
+}
+
+// The radius of the tile is the radius of the badge less the gap, under each
+// modifier of the badge that has one of its own (`rounded`). It goes through
+// the custom property the avatar reads its radius from, which no rule of the
+// avatar declares on it: `--vv-avatar-border-radius` with the custom
+// properties of the components, `--rounded` without them. The radius of the
+// badge is in `em` of the badge, which inside the avatar is
+// `--badge-font-size`, the font size of the badge, a `rem`.
+$-badge-radii: (map.get($vv-badge, 'border-radius'),);
+$-badge-radius-parents: ('',);
+
+@each $modifier, $modifier-map in map.get($vv-badge, 'modifier') {
+	@if meta.type-of($modifier-map) == 'map' and map.get($modifier-map, 'border-radius') {
+		$-badge-radii: list.append($-badge-radii, map.get($modifier-map, 'border-radius'));
+		$-badge-radius-parents: list.append(
+			$-badge-radius-parents,
+			'.#{$-badge-name}--#{$modifier} > '
+		);
+	}
+}
+
+@for $i from 1 through list.length($-badge-radii) {
+	$radius: list.nth($-badge-radii, $i);
+
+	@if meta.type-of($radius) == 'number' and math.unit($radius) == 'em' {
+		$factor: math.div($radius, 1em);
+		$radius: 'var(--badge-font-size)';
+
+		@if $factor != 1 {
+			$radius: '#{$radius} * #{$factor}';
+		}
+	}
+
+	$tile-radius: calc(#{$radius} - #{$-badge-gap});
+
+	@include wrap-with-where(
+		$selector: '#{list.nth($-badge-radius-parents, $i)}#{$-badge-media} > .#{$-avatar-name}',
+		$enabled: $zero-specificity-for-components
+	) {
+		@if $use-custom-props-for-components {
+			--#{$-avatar-name}-border-radius: #{$tile-radius};
+			--#{$-avatar-name}-element-image-border-radius: #{$tile-radius};
+		} @else {
+			--rounded: #{$tile-radius};
+		}
+	}
 }
 
 }

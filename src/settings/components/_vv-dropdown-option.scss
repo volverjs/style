@@ -14,6 +14,9 @@ $vv-dropdown-option: (
 			cursor: not-allowed,
 			pointer-events: none,
 		),
+		// On a tinted surface the grey of the description falls under 4.5:1
+		// (3.7:1 on the brand surface of a chosen option): it takes the
+		// readable role of that surface, as the row does
 		focus-visible: (
 			background-color: var(--color-surface-success),
 			color: var(--color-surface-success-readable),
@@ -21,12 +24,20 @@ $vv-dropdown-option: (
 				hint: (
 					opacity: var(--opacity-100),
 				),
+				description: (
+					color: var(--color-surface-success-readable),
+				),
 			),
 		),
 		selected: (
 			font-weight: var(--font-bold),
 			background-color: var(--color-surface-brand),
 			color: var(--color-surface-brand-readable),
+			element: (
+				description: (
+					color: var(--color-surface-brand-readable),
+				),
+			),
 		),
 	),
 	modifier: (
@@ -35,6 +46,11 @@ $vv-dropdown-option: (
 				focus-visible: (
 					background-color: var(--color-surface-danger),
 					color: var(--color-surface-danger-readable),
+					element: (
+						description: (
+							color: var(--color-surface-danger-readable),
+						),
+					),
 				),
 			),
 		),
@@ -66,6 +82,42 @@ $vv-dropdown-option: (
 			text-overflow: ellipsis,
 			white-space: nowrap,
 			overflow: hidden,
+		),
+		// The anatomy of a row of `vv-item`, for an option that stands for a
+		// record: a tile, then a title over a description. One line each, so
+		// the list does not jump from a row to the next. An option with a
+		// `media` centres its children, see the entry. The description keeps
+		// its weight on a chosen row, as the hint does: the step of weight is
+		// the title's.
+		media: (
+			display: flex,
+			flex-shrink: 0,
+			align-items: center,
+			justify-content: center,
+			color: var(--color-word-3),
+		),
+		content: (
+			display: flex,
+			flex: 1,
+			flex-direction: column,
+			min-width: 0,
+		),
+		title: (
+			flex: 1,
+			min-width: 0,
+			overflow: hidden,
+			color: var(--color-word-1),
+			text-overflow: ellipsis,
+			white-space: nowrap,
+		),
+		description: (
+			overflow: hidden,
+			color: var(--color-word-3),
+			font-size: var(--text-12),
+			font-weight: var(--font-normal),
+			line-height: var(--leading-normal),
+			text-overflow: ellipsis,
+			white-space: nowrap,
 		),
 	),
 ) !default;
