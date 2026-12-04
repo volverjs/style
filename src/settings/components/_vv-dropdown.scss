@@ -141,6 +141,83 @@ $vv-dropdown: (
 				),
 			),
 		),
+		// A choice drawn as the rows of `vv-item`: a step of surface, a step
+		// of weight and a check, where the default draws it in the brand
+		// colour and the focus in the success one. The list and its arrow go
+		// to the plain surface, or the step of the chosen and the focused row
+		// would be the surface of the list itself.
+		quiet: (
+			element: (
+				list: (
+					background-color: var(--color-surface),
+				),
+				arrow: (
+					pseudo: (
+						before: (
+							border-bottom-color: var(--color-surface),
+						),
+						after: (
+							border-top-color: var(--color-surface),
+						),
+					),
+				),
+			),
+			// The options in the dropdown. `vv-dropdown-option` is a block of
+			// its own, and the two blocks load in either order: the bundle
+			// emits the dropdown first, the resolver of `@volverjs/ui-vue`
+			// loads the option first for a combobox. At zero specificity the
+			// later rule wins, so this map is emitted by the entry of the
+			// option, after its own rules, under `.vv-dropdown--quiet`.
+			_option: (
+				state: (
+					focus-visible: (
+						background-color: var(--color-surface-1),
+						color: var(--color-word-1),
+					),
+					// A mask over `currentcolor` rather than the background
+					// image of the checkbox, which carries a colour of its own
+					// and would not follow the text or the dark theme
+					selected: (
+						font-weight: var(--font-medium),
+						background-color: var(--color-surface-1),
+						color: var(--color-word-1),
+						pseudo: (
+							after: (
+								flex-shrink: 0,
+								width: var(--text-12),
+								height: var(--text-12),
+								margin-inline-start: auto,
+								background-color: currentcolor,
+								mask-image: var(--bg-check),
+								mask-position: center,
+								mask-repeat: no-repeat,
+								mask-size: contain,
+							),
+						),
+					),
+				),
+				modifier: (
+					// A choice that can be removed is not a danger
+					unselectable: (
+						state: (
+							focus-visible: (
+								background-color: var(--color-surface-1),
+								color: var(--color-word-1),
+							),
+						),
+					),
+					// The line that says the list is empty is not a choice
+					inert: (
+						state: (
+							focus-visible: (
+								background-color: transparent,
+								color: var(--color-word-3),
+							),
+						),
+					),
+				),
+			),
+		),
 		dialog: (
 			--dropdown-border-radius: var(--rounded-lg),
 			--dropdown-custom-position: true,

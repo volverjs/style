@@ -9,6 +9,8 @@ A `vv-dropdown` holds a `vv-dropdown__list` of items, with an optional `vv-dropd
 ### Listbox
 The `listbox` role is used for lists from which a user may select one or more items. Each `vv-dropdown-option` carries `aria-selected`, an optional `__hint`, and sits in a `vv-dropdown-optgroup` when the options are grouped. `vv-dropdown-option--inert` is a line that cannot be chosen, such as a note, and `vv-dropdown-option--unselectable` flags in red the option the keyboard is on when it cannot be chosen. Only one option is in the tab order (`tabindex="0"`, the others `-1`), or the list uses `aria-activedescendant`.
 
+An option that stands for a record takes the anatomy of a `vv-item` row: a `__media` with a tile (an avatar, an icon), then a `__content` holding a `__title` over a `__description`, each on one line. An option with a `__media` centres its children. `vv-dropdown--quiet` draws the choice the way `vv-item` does, with a step of surface, a step of weight and a check at the end of the chosen row, after the hint when there is one; the focus is the same step of surface, and a choice that can be removed is not flagged in red. The list of a quiet dropdown sits on the plain surface, so that step shows.
+
 <code-editor resource-folder="dropdown" resource-name="listbox"></code-editor>
 
 ### Menu

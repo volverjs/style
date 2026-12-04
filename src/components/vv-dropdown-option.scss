@@ -1,9 +1,12 @@
 @use 'sass:map';
+@use 'sass:meta';
 @use '../context' as *;
 
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-dropdown-option);
 $component-map: $vv-dropdown-option;
+$component-selector: '.#{$component-name}';
+$dropdown-component-name: map.get($components-names, vv-dropdown);
 
 @include spread-map-into-bem(
 	$map: $component-map,
@@ -12,5 +15,52 @@ $component-map: $vv-dropdown-option;
 	$zero-specificity: $zero-specificity-for-components,
 	$bps: $breakpoints
 );
+
+// A tile is taller than a line of text: an option that has one centres its
+// children, where a plain option aligns its label and its hint on the
+// baseline. The map cannot say "an option that has a media".
+@include wrap-with-where(
+	$selector: '#{$component-selector}:has(> #{$component-selector}__media)',
+	$enabled: $zero-specificity-for-components
+) {
+	align-items: center;
+}
+
+// The options under a modifier of the dropdown around them, `quiet`: the
+// `_option` map of that modifier in `$vv-dropdown`, emitted here so that it
+// comes after the rules of the option above (see the map).
+@each $modifier, $modifier-map in map.get($vv-dropdown, 'modifier') {
+	@if meta.type-of($modifier-map) == 'map' and map.get($modifier-map, '_option') {
+		$option-map: map.get($modifier-map, '_option');
+		$context: '.#{$dropdown-component-name}--#{$modifier}';
+
+		@include spread-map-into-bem(
+			$map: $option-map,
+			$block: $component-name,
+			$prefix: '#{$dropdown-component-name}-modifier-#{$modifier}-option',
+			$context: $context,
+			$use-custom-props: $use-custom-props-for-components,
+			$zero-specificity: $zero-specificity-for-components,
+			$bps: $breakpoints
+		);
+
+		// A mark drawn at the end of a chosen row, the check of `quiet`, is
+		// pushed there by `margin-inline-start: auto`. The hint is pushed
+		// the same way, and two automatic margins split the free room: the
+		// hint would sit halfway along the row. With a hint, the hint takes
+		// the room and the mark follows it. The pseudo element goes outside
+		// `:where()`, which does not take one.
+		@if map.get($option-map, 'state', 'selected', 'pseudo', 'after', 'margin-inline-start') {
+			@include wrap-with-where(
+				$selector: '#{$context} #{$component-selector}:has(> #{$component-selector}__hint)',
+				$enabled: $zero-specificity-for-components
+			) {
+				&::after {
+					margin-inline-start: 0;
+				}
+			}
+		}
+	}
+}
 
 }

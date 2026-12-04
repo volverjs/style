@@ -452,9 +452,32 @@ the `__list` class). Items are `vv-dropdown-action` (buttons) or `vv-dropdown-op
 
 | component | elements | modifiers | states |
 |---|---|---|---|
-| vv-dropdown | list†, item†, item-first†, item-last†, item-not-last†, search, arrow | `rounded` `block` `bottom` `top` `full-bleed` `dialog` `mobile` | popover |
+| vv-dropdown | list†, item†, item-first†, item-last†, item-not-last†, search, arrow | `rounded` `block` `bottom` `top` `full-bleed` `dialog` `mobile` `quiet` | popover |
 | vv-dropdown-action | | | disabled, hover, focus-visible, pressed |
-| vv-dropdown-option | hint, label | `unselectable` `inert` | disabled, focus-visible, selected |
+| vv-dropdown-option | hint, label, media, content, title, description | `unselectable` `inert` | disabled, focus-visible, selected |
+
+An option that stands for a record takes the anatomy of `vv-item`, one line each, and
+centres its children when it has a `__media`. `vv-dropdown--quiet` draws the choice as
+`vv-item` does: the chosen option on `--color-surface-1` in `--font-medium` with a check at
+the end of the row (its `::after`, after the hint), the focus on the same surface, no red
+for `--unselectable`, and the list on `--color-surface`.
+
+```html
+<div class="vv-dropdown vv-dropdown--quiet">
+  <div role="listbox" aria-label="Assignee">
+    <div class="vv-dropdown-option" role="option" aria-selected="true" tabindex="0">
+      <span class="vv-dropdown-option__media">
+        <span class="vv-avatar vv-avatar--surface" aria-hidden="true">GB</span>
+      </span>
+      <span class="vv-dropdown-option__content">
+        <span class="vv-dropdown-option__title">Giulia Bianchi</span>
+        <span class="vv-dropdown-option__description">giulia.bianchi@example.com</span>
+      </span>
+      <span class="vv-dropdown-option__hint"></span>
+    </div>
+  </div>
+</div>
+```
 | vv-dropdown-optgroup | | | |
 
 ## vv-nav
