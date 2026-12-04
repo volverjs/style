@@ -462,6 +462,7 @@ the `__list` class). Items are `vv-dropdown-action` (buttons) or `vv-dropdown-op
 | vv-dropdown | list†, item†, item-first†, item-last†, item-not-last†, search, arrow | `rounded` `block` `bottom` `top` `full-bleed` `dialog` `mobile` `quiet` | popover |
 | vv-dropdown-action | | | disabled, hover, focus-visible, pressed |
 | vv-dropdown-option | hint, label, media, content, title, description | `unselectable` `inert` | disabled, focus-visible, selected |
+| vv-dropdown-optgroup | | | |
 
 An option that stands for a record takes the anatomy of `vv-item`, one line each, and
 centres its children when it has a `__media`. `vv-dropdown--quiet` draws the choice as
@@ -486,7 +487,6 @@ red for `--unselectable`, and the list on `--color-surface`.
   </div>
 </div>
 ```
-| vv-dropdown-optgroup | | | |
 
 ## vv-nav
 
