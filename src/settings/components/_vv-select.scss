@@ -90,9 +90,13 @@ $vv-select: (
 		// option in the closed field: the tile, the title, then the
 		// description, which shrinks to nothing before the title loses a
 		// letter. The value lays them out in a grid, see the entry.
+		// The space between the three is a margin, not the gap of the grid:
+		// a gap stays beside a track that is empty or has shrunk to 0, and
+		// took its width from the title, see the entry
 		value-media: (
 			display: flex,
 			align-self: center,
+			margin-inline-end: var(--spacing-xs),
 		),
 		value-title: (
 			min-width: 0,
@@ -103,6 +107,7 @@ $vv-select: (
 		),
 		value-description: (
 			min-width: 0,
+			margin-inline-start: var(--spacing-xs),
 			overflow: hidden,
 			color: var(--color-word-3),
 			font-size: var(--text-12),

@@ -101,6 +101,11 @@ $-multiple-before: '.#{$component-name}--multiple .#{$component-name}__wrapper:h
 // flex row the shrink is shared in proportion, `flex: 0 1000 auto` on the
 // description included: the title still lost a fraction of a pixel, enough
 // for its ellipsis to show on a name that fitted (Chrome 158, 2026-12-04).
+// The space between the parts is the margin of the media and of the
+// description, not a gap: a gap stays beside the track of a description that
+// is not there or has shrunk to 0, and cut a title that fitted by its width.
+// A margin in an empty track is not there, and one in a track of 0 overflows
+// it and is clipped with the value.
 $-value: '.#{$component-name}__value';
 
 @include wrap-with-where(
@@ -110,7 +115,6 @@ $-value: '.#{$component-name}__value';
 	display: grid;
 	grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
 	align-items: baseline;
-	gap: var(--spacing-xs);
 }
 
 @include wrap-with-where(
