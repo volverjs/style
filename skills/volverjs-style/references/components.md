@@ -198,7 +198,14 @@ Same structure as vv-input-text with a `<textarea>` in the wrapper.
 
 | elements | modifiers | states |
 |---|---|---|
-| label†, wrapper, inner, value, input† `select` child of the wrapper or of `__inner`, input-before, input-after, option†, icon†, icon-after†, action, hint† | `readonly` `dirty` `multiple` `icon-before` `icon-after` `valid` `invalid` `loading` `floating` | disabled; wrapper: hover, focus-within, open |
+| label†, wrapper, inner, value, value-media, value-title, value-description, badge-media, input† `select` child of the wrapper or of `__inner`, input-before, input-after, option†, icon†, icon-after†, action, hint† | `readonly` `dirty` `multiple` `quiet` (with `multiple`) `icon-before` `icon-after` `valid` `invalid` `loading` `floating` | disabled; wrapper: hover, focus-within, open |
+
+`vv-select--multiple vv-select--quiet` draws a checked option with a step of surface and
+weight instead of the brand surface, on a select set on `--color-surface`; a native option
+gets no check. The closed field of a combobox repeats a chosen record on one line: inside
+`__value`, a `__value-media` holding a `vv-avatar--sm`, a `__value-title` and a
+`__value-description`, which gives way before the title loses a letter; a badge puts its
+tile in a `__badge-media` before the label.
 
 ## vv-checkbox and vv-radio
 
@@ -452,10 +459,34 @@ the `__list` class). Items are `vv-dropdown-action` (buttons) or `vv-dropdown-op
 
 | component | elements | modifiers | states |
 |---|---|---|---|
-| vv-dropdown | list†, item†, item-first†, item-last†, item-not-last†, search, arrow | `rounded` `block` `bottom` `top` `full-bleed` `dialog` `mobile` | popover |
+| vv-dropdown | list†, item†, item-first†, item-last†, item-not-last†, search, arrow | `rounded` `block` `bottom` `top` `full-bleed` `dialog` `mobile` `quiet` | popover |
 | vv-dropdown-action | | | disabled, hover, focus-visible, pressed |
-| vv-dropdown-option | hint, label | `unselectable` `inert` | disabled, focus-visible, selected |
+| vv-dropdown-option | hint, label, media, content, title, description | `unselectable` `inert` | disabled, focus-visible, selected |
 | vv-dropdown-optgroup | | | |
+
+An option that stands for a record takes the anatomy of `vv-item`, one line each, and
+centres its children when it has a `__media`. `vv-dropdown--quiet` draws the choice as
+`vv-item` does: the chosen option on `--color-surface-1` in `--font-medium` with a check at
+the end of the row (its `::after`, after the hint), the focus on the same surface with an
+inset `--color-brand-graphic` ring on keyboard focus (`:focus-visible`, not the class), no
+red for `--unselectable`, and the list on `--color-surface`.
+
+```html
+<div class="vv-dropdown vv-dropdown--quiet">
+  <div role="listbox" aria-label="Assignee">
+    <div class="vv-dropdown-option" role="option" aria-selected="true" tabindex="0">
+      <span class="vv-dropdown-option__media">
+        <span class="vv-avatar vv-avatar--surface" aria-hidden="true">GB</span>
+      </span>
+      <span class="vv-dropdown-option__content">
+        <span class="vv-dropdown-option__title">Giulia Bianchi</span>
+        <span class="vv-dropdown-option__description">giulia.bianchi@example.com</span>
+      </span>
+      <span class="vv-dropdown-option__hint"></span>
+    </div>
+  </div>
+</div>
+```
 
 ## vv-nav
 
@@ -561,7 +592,7 @@ Elements: list† `> :is(ol, ul)` (give the list its class inside `.preflight`, 
 | component | elements | modifiers |
 |---|---|---|
 | vv-badge | button† `> button` | `action` `sm` `rounded` `white` `black` `danger` `success` `warning` `info` `accent` `gray` `outline` `ghost` (brand is the default) |
-| vv-avatar | badge† `> sup`, badge-bottom† `> sub`, image† `> img` | `rounded` `square` `bordered` `md` `lg` `transparent` `surface` `danger` `success` `warning` `info` `accent` `gray` `ring` |
+| vv-avatar | badge† `> sup`, badge-bottom† `> sub`, image† `> img` | `rounded` `square` `bordered` `sm` `md` `lg` `transparent` `surface` `danger` `success` `warning` `info` `accent` `gray` `ring` |
 | vv-avatar-group | item† `> *`, item-not-first† | `tight` `relaxed` |
 
 ## vv-tooltip, vv-progress, vv-skeleton, vv-breadcrumb, vv-text

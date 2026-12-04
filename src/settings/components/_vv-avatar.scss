@@ -72,6 +72,12 @@ $vv-avatar: (
 			border-width: var(--border),
 			border-style: solid,
 		),
+		// The tile of a chosen option in a closed field or in a badge
+		sm: (
+			font-size: var(--text-10),
+			width: var(--spacing-20),
+			height: var(--spacing-20),
+		),
 		md: (
 			font-size: var(--text-14),
 			width: var(--spacing-34),

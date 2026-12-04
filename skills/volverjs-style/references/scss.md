@@ -220,7 +220,7 @@ example).
 
 | Name | Signature | Purpose |
 |---|---|---|
-| `spread-map-into-bem` | `($map, $block, $use-custom-props: true, $zero-specificity: true, $bps: (xxs: 0), …)` | map → BEM block, elements, modifiers, states, custom props |
+| `spread-map-into-bem` | `($map, $block, $use-custom-props: true, $zero-specificity: true, $bps: (xxs: 0), …, $prefix: '', $context: '')` | map → BEM block, elements, modifiers, states, custom props; `$context` emits every rule under an ancestor selector, with a `$prefix` of its own for a second map of the same block |
 | `spread-map-into-utilities` | `($map, $class, $attribute, $deep: true, $bps: (xxs: 0), $prefix: '', $zero-specificity: false, $cqs: ())` | map → utility classes, optional responsive (`$bps`) and container (`$cqs`) variants |
 | `spread-map-into-props` | `($map, $prefix, $deep: true)` | map → `--{prefix}-{key}` custom properties |
 | `media-breakpoint-up` / `bp-up` | `($name, $bps: $breakpoints)` | `@media (min-width: …)` |
