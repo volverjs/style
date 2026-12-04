@@ -88,4 +88,33 @@ $-multiple-before: '.#{$component-name}--multiple .#{$component-name}__wrapper:h
 	align-content: flex-start;
 }
 
+// A value that holds the anatomy of an option is a row: the tile centred on
+// it, the title and the description on a common baseline. A plain value keeps
+// its text. The map cannot say "a value that has a title or a media".
+
+// A grid and not a flex row: the track of the title grows to its whole width
+// before the track of the description takes any room, so the description
+// gives way first and the title is cut only when it does not fit alone. In a
+// flex row the shrink is shared in proportion, `flex: 0 1000 auto` on the
+// description included: the title still lost a fraction of a pixel, enough
+// for its ellipsis to show on a name that fitted (Chrome 158, 2026-12-04).
+$-value: '.#{$component-name}__value';
+
+@include wrap-with-where(
+	$selector: '#{$-value}:has(> :is(#{$-value}-media, #{$-value}-title))',
+	$enabled: $zero-specificity-for-components
+) {
+	display: grid;
+	grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+	align-items: baseline;
+	gap: var(--spacing-xs);
+}
+
+@include wrap-with-where(
+	$selector: '#{$-value}:has(> #{$-value}-media)',
+	$enabled: $zero-specificity-for-components
+) {
+	grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr);
+}
+
 }

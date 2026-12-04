@@ -198,7 +198,14 @@ Same structure as vv-input-text with a `<textarea>` in the wrapper.
 
 | elements | modifiers | states |
 |---|---|---|
-| label†, wrapper, inner, value, input† `select` child of the wrapper or of `__inner`, input-before, input-after, option†, icon†, icon-after†, action, hint† | `readonly` `dirty` `multiple` `icon-before` `icon-after` `valid` `invalid` `loading` `floating` | disabled; wrapper: hover, focus-within, open |
+| label†, wrapper, inner, value, value-media, value-title, value-description, badge-media, input† `select` child of the wrapper or of `__inner`, input-before, input-after, option†, icon†, icon-after†, action, hint† | `readonly` `dirty` `multiple` `quiet` (with `multiple`) `icon-before` `icon-after` `valid` `invalid` `loading` `floating` | disabled; wrapper: hover, focus-within, open |
+
+`vv-select--multiple vv-select--quiet` draws a checked option with a step of surface and
+weight instead of the brand surface, on a select set on `--color-surface`; a native option
+gets no check. The closed field of a combobox repeats a chosen record on one line: inside
+`__value`, a `__value-media` holding a `vv-avatar--sm`, a `__value-title` and a
+`__value-description`, which gives way before the title loses a letter; a badge puts its
+tile in a `__badge-media` before the label.
 
 ## vv-checkbox and vv-radio
 

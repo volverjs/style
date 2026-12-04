@@ -22,7 +22,7 @@ Use `vv-select--icon-before` modifier to show an icon before the select and `vv-
 <code-editor resource-folder="select" resource-name="icons" class="mb-lg"></code-editor>
 
 ### Multiple
-Use `vv-select--multiple` modifier to make the select multiple.
+Use `vv-select--multiple` modifier to make the select multiple. With `vv-select--quiet` too, a checked option takes a step of surface and a step of weight instead of the brand surface, as the options of `vv-dropdown--quiet`, and the select sits on the plain surface so that step shows. A native option cannot draw the check.
 
 <code-editor resource-folder="select" resource-name="multiple" class="mb-lg"></code-editor>
 
@@ -34,3 +34,8 @@ Use `vv-select--multiple` modifier to make the select multiple.
         Multiple select does not work properly in Safari yet.
     </div>
 </div>
+
+### Chosen value
+A combobox draws its field with the elements of `vv-select` around a `__input` with the `combobox` role. When the chosen option stands for a record, its `__value` repeats the option on one line: a `__value-media` with a `vv-avatar--sm` tile, a `__value-title` and a `__value-description`, which shrinks to nothing before the title loses a letter. A value that holds a media or a title lays them out in a row, a plain value keeps its text. A chosen option shown as a badge puts its tile in a `__badge-media` before the label.
+
+<code-editor resource-folder="select" resource-name="value" class="mb-lg"></code-editor>
