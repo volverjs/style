@@ -10,7 +10,7 @@ wrapperClass: w-full md:w-9/12 mx-auto
       Lorem Ipsum
     </summary>
     <div class="vv-accordion__content">
-      <p class="font-light text-word-3">
+      <p class="font-light text-word-2">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean turpis
         diam, tempor non sem ut, suscipit gravida mi.
       </p>
@@ -22,7 +22,7 @@ wrapperClass: w-full md:w-9/12 mx-auto
       Lorem Ipsum
     </summary>
     <div class="vv-accordion__content">
-      <p class="font-light text-word-3">
+      <p class="font-light text-word-2">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean turpis
         diam, tempor non sem ut, suscipit gravida mi.
       </p>
@@ -34,7 +34,7 @@ wrapperClass: w-full md:w-9/12 mx-auto
       Lorem Ipsum
     </summary>
     <div class="vv-accordion__content">
-      <p class="font-light text-word-3">
+      <p class="font-light text-word-2">
         Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean turpis
         diam, tempor non sem ut, suscipit gravida mi.
       </p>

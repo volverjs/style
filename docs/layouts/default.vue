@@ -64,7 +64,7 @@
 					class="w-26 block mr-10" />
 				<span class="text-18 font-semibold">@volverjs/style</span>
 			</RouterLink>
-			<span class="text-xs text-word-3 px-sm ml-auto">
+			<span class="text-xs text-word-2 px-sm ml-auto">
 				v{{ appVersion }}
 			</span>
 			<div class="vv-button-group">
