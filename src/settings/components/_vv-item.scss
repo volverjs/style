@@ -62,6 +62,8 @@ $vv-item: (
 			flex-shrink: 0,
 			align-items: center,
 			justify-content: center,
+			// The colour of an icon, a graphic and not text: `word-3` keeps
+			// 3:1 on the surfaces of a row, 3.10:1 at the least
 			color: var(--color-word-3),
 		),
 		content: (
@@ -78,29 +80,33 @@ $vv-item: (
 			text-overflow: ellipsis,
 			white-space: nowrap,
 		),
+		// `word-2`: `word-3` falls under 4.5:1 on the surfaces of a row in
+		// the dark theme, down to 3.1:1, see the changelog of 0.1.37
 		description: (
 			display: -webkit-box,
 			overflow: hidden,
-			color: var(--color-word-3),
+			color: var(--color-word-2),
 			font-size: var(--text-12),
 			line-height: var(--leading-normal),
 			-webkit-box-orient: vertical,
 			-webkit-line-clamp: 2,
 		),
-		// A quiet note at the end of the row: a status, "current"
+		// A quiet note at the end of the row: a status, "current". In
+		// `word-2`, as the description, for the same reason
 		note: (
 			flex-shrink: 0,
-			color: var(--color-word-3),
+			color: var(--color-word-2),
 			font-size: var(--text-12),
 		),
 		// The mark of the chosen row, in the row's own colour
 		check: (
 			flex-shrink: 0,
 		),
-		// The row opens a level
+		// The row opens a level. A graphic: `word-3` keeps 3:1 on the
+		// surfaces of a row, where `word-4` fell to 2.06:1
 		chevron: (
 			flex-shrink: 0,
-			color: var(--color-word-4),
+			color: var(--color-word-3),
 		),
 		// Controls that act on the row, inline with it and without a divider:
 		// a divided column is for opening a level (`open`), not for acting
@@ -119,6 +125,7 @@ $vv-item: (
 			border: 0,
 			[border-inline-start]: var(--border) solid var(--item-divider, var(--color-surface-2)),
 			background: none,
+			// A chevron, as the media: 3:1 on the surfaces of a row
 			color: var(--color-word-3),
 			[font]: inherit,
 			cursor: pointer,

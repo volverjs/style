@@ -22,7 +22,7 @@
           NEW
         </span>
       </h3>
-      <p class="text-smaller text-word-4">
+      <p class="text-smaller text-word-2">
         Lorem ipsum dolor sit amet consectetur adipisicing elit. 
         Quisquam, voluptatum.
       </p>

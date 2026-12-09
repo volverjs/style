@@ -1,5 +1,8 @@
+@use 'sass:list';
 @use 'sass:map';
+@use 'sass:meta';
 @use '../context' as *;
+@use '../tools/mixin-modules/states';
 
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-checkbox);
@@ -27,6 +30,49 @@ $component-selector: '.#{ $component-name}';
 	$enabled: $zero-specificity-for-components
 ) {
 	@extend %#{$component-name}--indeterminate !optional;
+}
+
+// The track of a switch that is on, under the pointer and pressed. `checked`
+// is declared after `hover` and `active` in the map, which is enough at zero
+// specificity. Compiled with `$zero-specificity-for-components: false`, the
+// `:not([disabled]):hover` and `:not([disabled]):active` of those states
+// outweigh `:checked`, and a switch that was on took the track of a switch
+// that is off. This rule repeats the track of `checked` with the weight of
+// both states, its selectors taken from the ones the generator gives them.
+// The declaration keeps the key it has in the map: written in brackets by an
+// application, `[background-color]` stays a plain declaration, as in the rule
+// of `checked`, where the custom property it would read is never declared. A
+// `checked` with no background leaves nothing to repeat, and no rule.
+$-switch-map: map.get($component-map, 'modifier', 'switch', 'element', 'input');
+$-switch: '#{$component-selector}--switch ';
+$-input: '#{$component-selector}__input';
+$-input-alias: map.get($component-map, 'element', 'input', '_alias');
+$-on: states.state-selectors($-input, 'checked', (), $-input-alias, $-switch);
+$-moving: list.join(
+	states.state-selectors($-input, 'hover', (), $-input-alias, $-switch),
+	states.state-selectors($-input, 'active', (), $-input-alias, $-switch),
+	$separator: comma
+);
+$-on-track: ();
+
+@each $key, $value in map.get($-switch-map, 'state', 'checked') or () {
+	@if list.index(('background-color', '[background-color]'), meta.inspect($key)) {
+		$-on-track: map.set($-on-track, $key, $value);
+	}
+}
+
+@if list.length($-on-track) > 0 {
+	@include wrap-with-where(
+		$selector: ':is(#{list-to-string($-on)}):is(#{list-to-string($-moving)})',
+		$enabled: $zero-specificity-for-components
+	) {
+		@include spread-map-into-attrs(
+			$map: $-on-track,
+			$prefix: $component-name,
+			$variant: 'modifier-switch-element-input-state-checked',
+			$use-custom-props: $use-custom-props-for-components
+		);
+	}
 }
 
 }

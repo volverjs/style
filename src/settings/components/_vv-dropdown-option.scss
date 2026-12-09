@@ -54,14 +54,16 @@ $vv-dropdown-option: (
 				),
 			),
 		),
+		// The line that says the list is empty: text, so `word-2`, which
+		// keeps 4.5:1 on the list, where `word-3` fell to 3.54:1
 		inert: (
 			cursor: default,
-			color: var(--color-word-3),
+			color: var(--color-word-2),
 			font-size: 0.8em,
 			state: (
 				focus-visible: (
 					background-color: transparent,
-					color: var(--color-word-3),
+					color: var(--color-word-2),
 				),
 			),
 		),
@@ -88,12 +90,15 @@ $vv-dropdown-option: (
 		// the list does not jump from a row to the next. An option with a
 		// `media` centres its children, see the entry. The description keeps
 		// its weight on a chosen row, as the hint does: the step of weight is
-		// the title's.
+		// the title's. It is `word-2`, as in `vv-item`: `word-3` falls under
+		// 4.5:1 on the surfaces of a row in the dark theme.
 		media: (
 			display: flex,
 			flex-shrink: 0,
 			align-items: center,
 			justify-content: center,
+			// The colour of an icon, a graphic and not text: `word-3` keeps
+			// 3:1 on every row, the tinted ones included, 3.04:1 at the least
 			color: var(--color-word-3),
 		),
 		content: (
@@ -112,7 +117,7 @@ $vv-dropdown-option: (
 		),
 		description: (
 			overflow: hidden,
-			color: var(--color-word-3),
+			color: var(--color-word-2),
 			font-size: var(--text-12),
 			font-weight: var(--font-normal),
 			line-height: var(--leading-normal),

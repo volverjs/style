@@ -67,10 +67,13 @@ $vv-pagination: (
 			align-items: center,
 			justify-content: center,
 			min-width: 2.25em,
-			color: var(--color-word-4),
+			// It shows that pages are skipped, so it is not decoration, but it
+			// is a glyph hidden from assistive technology, which reads the
+			// numbers: a graphic, 3:1, which `word-4` missed at 2.57:1
+			color: var(--color-word-3),
 		),
 		summary: (
-			color: var(--color-word-3),
+			color: var(--color-word-2),
 			font-size: var(--text-12),
 			font-variant-numeric: tabular-nums,
 		),

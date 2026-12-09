@@ -85,6 +85,36 @@ $state-suffixes: (
 	@return map.get($state-suffixes, $state) or ':not([disabled]):#{$state}';
 }
 
+// The selectors that put an element or a block in a state, in the order the
+// BEM walk emits them: the modifier and the class that freeze the state, then
+// what the state reads from the DOM, from the table above. `spread-map-into-states`
+// builds its rules with it, and so does an entry whose own rule has to follow
+// the state of an element, so the two match the same elements.
+// @param {String} $item - Selector of the element or the block
+// @param {String} $state - State name
+// @param {Map} $overrides - The suffixes the map gives its own block, see
+//   `state-overrides`
+// @param {String} $alias - The alias of the item, or null
+// @param {String} $modifier - What goes before the item and its alias
+// @return {List} Selectors, comma separated
+@function state-selectors($item, $state, $overrides: (), $alias: null, $modifier: '') {
+	$selectors: ('#{$modifier}#{$item}--#{$state}', '#{$modifier}#{$item}.#{$state}');
+
+	@if $alias {
+		$selectors: list.append($selectors, '#{$modifier}#{$alias}.#{$state}', $separator: comma);
+	}
+
+	@each $suffix in state-suffixes($state, $overrides) {
+		$selectors: list.append($selectors, '#{$modifier}#{$item}#{$suffix}', $separator: comma);
+
+		@if $alias {
+			$selectors: list.append($selectors, '#{$modifier}#{$alias}#{$suffix}', $separator: comma);
+		}
+	}
+
+	@return $selectors;
+}
+
 // The suffixes a map gives its own block in its `_states` key, with `&`
 // resolved to the block. The table above is shared by every map, those of
 // applications included, so a suffix that only holds for one structure goes

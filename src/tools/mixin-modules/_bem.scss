@@ -20,7 +20,7 @@
 
 // The suffixes the map being emitted gives its own block, from its `_states`
 // key, and that block: set by `spread-map-into-bem` for the whole walk of the
-// map, read by `-add-state-selectors`, so a state of the block takes them
+// map, read by `-state-overrides-of`, so a state of the block takes them
 // under any modifier nested in the map. The state of an element keeps the
 // shared suffix, which reads the element itself. Only a map emitted through
 // `spread-map-into-bem` has them: a state emitted by an entry with
@@ -262,6 +262,8 @@ $-state-block: null;
 		@each $item, $value in map.get($map, $key) {
 			$selector: $block + '--' + $item;
 
+			// `$prefix` names `$map`, the block or the modifier this one is
+			// nested in: see `$owner` in `spread-map-into-attrs`
 			%#{$prefix + '--' + $item} {
 				@include spread-map-into-attrs(
 					$original: $original,
@@ -270,7 +272,8 @@ $-state-block: null;
 					$variant: #{$key}-#{$item},
 					$deep: true,
 					$ignore: ('state', 'breakpoint', 'element', 'modifier'),
-					$use-custom-props: $use-custom-props
+					$use-custom-props: $use-custom-props,
+					$owner: $map
 				);
 			}
 
@@ -523,34 +526,32 @@ $-state-block: null;
 
 					$selectors: list.join(
 						$selectors,
-						('#{$modifier}#{$block-item}--#{$state}', '#{$modifier}#{$block-item}.#{$state}')
-					);
-
-					@if $alias-item {
-						$selectors: list.join($selectors, '#{$modifier}#{$alias-item}.#{$state}');
-					}
-
-					// Special state handling - use function to get updated selectors
-					$selectors: -add-state-selectors(
-						$state: $state,
-						$block-item: $block-item,
-						$modifier: $modifier,
-						$alias: $alias-item,
-						$selectors: $selectors
+						state-selectors(
+							$item: $block-item,
+							$state: $state,
+							$overrides: -state-overrides-of($block-item),
+							$alias: $alias-item,
+							$modifier: $modifier
+						),
+						$separator: comma
 					);
 				}
 
 				$selector: list-to-string($selectors);
 
+				// The breakpoints of the state are emitted below, in their
+				// media queries: spread here they applied at every width.
+				// `$prefix` names `$map`, the map the state belongs to.
 				%#{$prefix + '--' + $state} {
 					@include spread-map-into-attrs(
 						$original: $original,
 						$map: $value,
 						$prefix: $prefix,
 						$variant: #{$key}-#{$state},
-						$ignore: ('element'),
+						$ignore: ('element', 'breakpoint'),
 						$deep: true,
-						$use-custom-props: $use-custom-props
+						$use-custom-props: $use-custom-props,
+						$owner: $map
 					);
 				}
 
@@ -592,25 +593,15 @@ $-state-block: null;
 	}
 }
 
-// Helper to add state-specific selectors
-// Returns the updated selectors list
-@function -add-state-selectors($state, $block-item, $modifier, $alias, $selectors) {
-	$overrides: ();
-
+// The suffixes of the map being emitted when the item is its block, none for
+// an element
+@function -state-overrides-of($block-item) {
 	// `$block-item` comes from `selector.parse()`, a list: compared as text
 	@if $-state-block and '#{$block-item}' == '#{$-state-block}' {
-		$overrides: $-state-overrides;
+		@return $-state-overrides;
 	}
 
-	@each $suffix in state-suffixes($state, $overrides) {
-		$selectors: list.join($selectors, '#{$modifier}#{$block-item}#{$suffix}');
-
-		@if $alias {
-			$selectors: list.join($selectors, '#{$modifier}#{$alias}#{$suffix}');
-		}
-	}
-
-	@return $selectors;
+	@return ();
 }
 
 // ============================================
@@ -673,7 +664,8 @@ $-state-block: null;
 									$prefix: $prefix,
 									$variant: #{$key}-#{$breakpoint},
 									$deep: true,
-									$use-custom-props: $use-custom-props
+									$use-custom-props: $use-custom-props,
+									$owner: $map
 								);
 							}
 						}
@@ -688,7 +680,8 @@ $-state-block: null;
 									$prefix: $prefix,
 									$variant: #{$key}-#{$breakpoint},
 									$deep: true,
-									$use-custom-props: $use-custom-props
+									$use-custom-props: $use-custom-props,
+									$owner: $map
 								);
 							}
 						}
@@ -703,7 +696,8 @@ $-state-block: null;
 									$prefix: $prefix,
 									$variant: #{$key}-#{$breakpoint},
 									$deep: true,
-									$use-custom-props: $use-custom-props
+									$use-custom-props: $use-custom-props,
+									$owner: $map
 								);
 							}
 						}
@@ -718,7 +712,8 @@ $-state-block: null;
 							$prefix: $prefix,
 							$variant: #{$key}-#{$breakpoint},
 							$deep: true,
-							$use-custom-props: $use-custom-props
+							$use-custom-props: $use-custom-props,
+							$owner: $map
 						);
 					}
 				}
@@ -773,12 +768,14 @@ $-state-block: null;
 					}
 
 					@include wrap-with-where($selector, $enabled: $zero-specificity) {
+						// The breakpoints are emitted below, in their media
+						// queries, as for a state
 						@include spread-map-into-attrs(
 							$map: $value,
 							$prefix: $prefix,
 							$variant: #{$key}-#{$transition}-#{$state},
 							$deep: true,
-							$ignore: ('element'),
+							$ignore: ('element', 'breakpoint'),
 							$use-custom-props: $use-custom-props,
 							$bps: $bps
 						);

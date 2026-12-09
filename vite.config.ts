@@ -65,7 +65,14 @@ export default defineConfig(({ mode }) => ({
 		}),
 		// https://github.com/antfu/unplugin-auto-import
 		AutoImport({
-			imports: ['vue', 'vue-router', '@vueuse/head', '@vueuse/core'],
+			// `useHead` from the Unhead of vite-ssg, which creates the head
+			// the pages write to. The plugin has no preset for it.
+			imports: [
+				'vue',
+				'vue-router',
+				{ '@unhead/vue': ['useHead', 'useSeoMeta'] },
+				'@vueuse/core',
+			],
 			dirs: ['docs/settings', 'docs/utils'],
 			vueTemplate: true,
 			dts: 'auto-imports.d.ts',
@@ -119,6 +126,6 @@ export default defineConfig(({ mode }) => ({
 		__APP_VERSION__: JSON.stringify(packageJson.version),
 	},
 	optimizeDeps: {
-		include: ['vue', 'vue-router', '@vueuse/core', '@vueuse/head'],
+		include: ['vue', 'vue-router', '@vueuse/core', '@unhead/vue'],
 	},
 }))

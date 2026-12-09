@@ -3,6 +3,7 @@
 @use 'sass:math';
 @use 'sass:meta';
 @use '../context' as *;
+@use '../tools/mixin-modules/states';
 
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-select);
@@ -124,6 +125,25 @@ $-value: '.#{$component-name}__value';
 	grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr);
 }
 
+// Under the pointer the wrapper of a filled field goes to
+// `--input-background-color-hover`, `--color-surface-3`, where the `word-2` of
+// the description falls to 4.19:1 in the dark theme with a violet tint. A
+// state that changes the surface changes the role of the text with it, so the
+// description takes `word-1` there (6.3:1). The map cannot reach an element
+// of the block from the state of another element. The description is reached
+// through the control of the field, a child of the wrapper or of its
+// `__inner`, so a select in the content of a slot keeps its own until its own
+// wrapper is under the pointer.
+$-hovered-wrapper: '.#{$component-name}__wrapper:hover';
+$-hovered-value: '.#{$component-name}__input > #{$-value} > #{$-value}-description';
+
+@include wrap-with-where(
+	$selector: '#{$-hovered-wrapper} > #{$-hovered-value}, #{$-hovered-wrapper} > .#{$component-name}__inner > #{$-hovered-value}',
+	$enabled: $zero-specificity-for-components
+) {
+	color: var(--color-word-1);
+}
+
 // An icon on the tile of the value or of a badge, as on the tile of an
 // option of `vv-dropdown-option`, see there
 @include wrap-with-where(
@@ -209,6 +229,90 @@ $-badge-radius-parents: ('',);
 			--#{$-avatar-name}-element-image-border-radius: #{$tile-radius};
 		} @else {
 			--rounded: #{$tile-radius};
+		}
+	}
+}
+
+// The tile of the value and of a badge is the `surface` avatar,
+// `--color-surface-2`, one step deeper than a filled field at rest. With the
+// focus, or open, the field takes `--input-background-color-focus`, which is
+// the same surface, and the tile vanished into it. There the tile goes one
+// step deeper again, and its initials take `--color-word-1`, since a state
+// that changes the surface changes the role of its text: `word-2` falls to
+// 4.19:1 on `--color-surface-3` in the dark theme with a violet tint. The
+// rule is compiled only when the two surfaces are the same token: the
+// outlined preset keeps every field on the plain surface, where the tile
+// stays as it is. A field that is read only or disabled stays at rest under
+// the focus, and so does its tile; open, it takes the surface of the focus all
+// the same, as the map of the field says, and the tile follows it. A badge
+// with a fill of its own carries the
+// tile on that fill; one without a fill (`outline`, `ghost`) puts it on the
+// field. The tile is reached through the control of the field, as the hovered
+// description is, so a select in the content of a slot keeps its own.
+$-tile-surface: map.get($vv-avatar, 'modifier', 'surface', 'background-color');
+
+@if map.get($input, 'background-color-focus') == $-tile-surface {
+	// The disabled field and the states of the wrapper with every selector the
+	// generator gives them, the classes that freeze a state included. Each
+	// entry is a compound selector, so a list of them in `:is()` keeps the
+	// path around it.
+	$-block: '.#{$component-name}';
+	$-wrapper: '.#{$component-name}__wrapper';
+	$-at-rest: list.join(
+		('#{$-block}--readonly',),
+		states.state-selectors($-block, 'disabled', states.state-overrides($component-map, $-block)),
+		$separator: comma
+	);
+	$-wrappers: (
+		'#{$-block}:not(#{list-to-string($-at-rest)}) > :is(#{list-to-string(states.state-selectors($-wrapper, 'focus-within'))})',
+		'#{$-block} > :is(#{list-to-string(states.state-selectors($-wrapper, 'open'))})'
+	);
+	$-controls: ();
+
+	@each $wrapper in $-wrappers {
+		$-controls: list.append($-controls, '#{$wrapper} > .#{$component-name}__input', $separator: comma);
+		$-controls: list.append($-controls, '#{$wrapper} > .#{$component-name}__inner > .#{$component-name}__input', $separator: comma);
+	}
+
+	$-medias: ('#{$-value} > #{$-value}-media',);
+	$-unfilled-badges: ();
+
+	@each $modifier, $modifier-map in map.get($vv-badge, 'modifier') {
+		@if meta.type-of($modifier-map) == 'map' and map.get($modifier-map, 'background-color') == transparent {
+			$-unfilled-badges: list.append($-unfilled-badges, '.#{$-badge-name}--#{$modifier}', $separator: comma);
+		}
+	}
+
+	@if list.length($-unfilled-badges) > 0 {
+		$-medias: list.append(
+			$-medias,
+			'.#{$component-name}__badge:is(#{list-to-string($-unfilled-badges)}) > #{$-badge-media}',
+			$separator: comma
+		);
+	}
+
+	// Every path spelled out: a list inside `:is()` would match each entry
+	// against the tile alone, not against the path that leads to it
+	$-tiles: ();
+
+	@each $control in $-controls {
+		@each $media in $-medias {
+			$-tiles: list.append($-tiles, '#{$control} > #{$media} > .#{$-avatar-name}--surface', $separator: comma);
+		}
+	}
+
+	@include wrap-with-where(
+		$selector: list-to-string($-tiles),
+		$enabled: $zero-specificity-for-components
+	) {
+		// Through what the avatar reads, which none of its rules declares on
+		// the tile, so the result does not depend on which file loads last
+		@if $use-custom-props-for-components {
+			--#{$-avatar-name}-modifier-surface-background-color: var(--color-surface-3);
+			--#{$-avatar-name}-modifier-surface-color: var(--color-word-1);
+		} @else {
+			--color-surface-2: var(--color-surface-3);
+			--color-word-2: var(--color-word-1);
 		}
 	}
 }
