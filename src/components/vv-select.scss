@@ -3,6 +3,7 @@
 @use 'sass:math';
 @use 'sass:meta';
 @use '../context' as *;
+@use '../tools/mixin-modules/states';
 
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-select);
@@ -242,19 +243,37 @@ $-badge-radius-parents: ('',);
 // rule is compiled only when the two surfaces are the same token: the
 // outlined preset keeps every field on the plain surface, where the tile
 // stays as it is. A field that is read only or disabled stays at rest under
-// the focus, and so does its tile. A badge with a fill of its own carries the
+// the focus, and so does its tile; open, it takes the surface of the focus all
+// the same, as the map of the field says, and the tile follows it. A badge
+// with a fill of its own carries the
 // tile on that fill; one without a fill (`outline`, `ghost`) puts it on the
 // field. The tile is reached through the control of the field, as the hovered
 // description is, so a select in the content of a slot keeps its own.
 $-tile-surface: map.get($vv-avatar, 'modifier', 'surface', 'background-color');
 
 @if map.get($input, 'background-color-focus') == $-tile-surface {
-	$-at-rest: '.#{$component-name}--readonly, .#{$component-name}--disabled, .disabled, [disabled], [aria-disabled="true"]';
-	$-focused-wrapper: '.#{$component-name}:not(#{$-at-rest}) > .#{$component-name}__wrapper:is(:focus-within, [open], .focus-within, .open)';
-	$-controls: (
-		'#{$-focused-wrapper} > .#{$component-name}__input',
-		'#{$-focused-wrapper} > .#{$component-name}__inner > .#{$component-name}__input'
+	// The disabled field and the states of the wrapper with every selector the
+	// generator gives them, the classes that freeze a state included. Each
+	// entry is a compound selector, so a list of them in `:is()` keeps the
+	// path around it.
+	$-block: '.#{$component-name}';
+	$-wrapper: '.#{$component-name}__wrapper';
+	$-at-rest: list.join(
+		('#{$-block}--readonly',),
+		states.state-selectors($-block, 'disabled', states.state-overrides($component-map, $-block)),
+		$separator: comma
 	);
+	$-wrappers: (
+		'#{$-block}:not(#{list-to-string($-at-rest)}) > :is(#{list-to-string(states.state-selectors($-wrapper, 'focus-within'))})',
+		'#{$-block} > :is(#{list-to-string(states.state-selectors($-wrapper, 'open'))})'
+	);
+	$-controls: ();
+
+	@each $wrapper in $-wrappers {
+		$-controls: list.append($-controls, '#{$wrapper} > .#{$component-name}__input', $separator: comma);
+		$-controls: list.append($-controls, '#{$wrapper} > .#{$component-name}__inner > .#{$component-name}__input', $separator: comma);
+	}
+
 	$-medias: ('#{$-value} > #{$-value}-media',);
 	$-unfilled-badges: ();
 
