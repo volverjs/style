@@ -1,5 +1,6 @@
 @use 'sass:list';
 @use 'sass:map';
+@use 'sass:meta';
 @use '../context' as *;
 @use '../tools/mixin-modules/states';
 
@@ -38,6 +39,10 @@ $component-selector: '.#{ $component-name}';
 // outweigh `:checked`, and a switch that was on took the track of a switch
 // that is off. This rule repeats the track of `checked` with the weight of
 // both states, its selectors taken from the ones the generator gives them.
+// The declaration keeps the key it has in the map: written in brackets by an
+// application, `[background-color]` stays a plain declaration, as in the rule
+// of `checked`, where the custom property it would read is never declared. A
+// `checked` with no background leaves nothing to repeat, and no rule.
 $-switch-map: map.get($component-map, 'modifier', 'switch', 'element', 'input');
 $-switch: '#{$component-selector}--switch ';
 $-input: '#{$component-selector}__input';
@@ -48,17 +53,26 @@ $-moving: list.join(
 	states.state-selectors($-input, 'active', (), $-input-alias, $-switch),
 	$separator: comma
 );
+$-on-track: ();
 
-@include wrap-with-where(
-	$selector: ':is(#{list-to-string($-on)}):is(#{list-to-string($-moving)})',
-	$enabled: $zero-specificity-for-components
-) {
-	@include spread-map-into-attrs(
-		$map: (background-color: map.get($-switch-map, 'state', 'checked', 'background-color')),
-		$prefix: $component-name,
-		$variant: 'modifier-switch-element-input-state-checked',
-		$use-custom-props: $use-custom-props-for-components
-	);
+@each $key, $value in map.get($-switch-map, 'state', 'checked') or () {
+	@if list.index(('background-color', '[background-color]'), meta.inspect($key)) {
+		$-on-track: map.set($-on-track, $key, $value);
+	}
+}
+
+@if list.length($-on-track) > 0 {
+	@include wrap-with-where(
+		$selector: ':is(#{list-to-string($-on)}):is(#{list-to-string($-moving)})',
+		$enabled: $zero-specificity-for-components
+	) {
+		@include spread-map-into-attrs(
+			$map: $-on-track,
+			$prefix: $component-name,
+			$variant: 'modifier-switch-element-input-state-checked',
+			$use-custom-props: $use-custom-props-for-components
+		);
+	}
 }
 
 }
