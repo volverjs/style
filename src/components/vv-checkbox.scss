@@ -1,5 +1,7 @@
+@use 'sass:list';
 @use 'sass:map';
 @use '../context' as *;
+@use '../tools/mixin-modules/states';
 
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-checkbox);
@@ -27,6 +29,36 @@ $component-selector: '.#{ $component-name}';
 	$enabled: $zero-specificity-for-components
 ) {
 	@extend %#{$component-name}--indeterminate !optional;
+}
+
+// The track of a switch that is on, under the pointer and pressed. `checked`
+// is declared after `hover` and `active` in the map, which is enough at zero
+// specificity. Compiled with `$zero-specificity-for-components: false`, the
+// `:not([disabled]):hover` and `:not([disabled]):active` of those states
+// outweigh `:checked`, and a switch that was on took the track of a switch
+// that is off. This rule repeats the track of `checked` with the weight of
+// both states, its selectors taken from the ones the generator gives them.
+$-switch-map: map.get($component-map, 'modifier', 'switch', 'element', 'input');
+$-switch: '#{$component-selector}--switch ';
+$-input: '#{$component-selector}__input';
+$-input-alias: map.get($component-map, 'element', 'input', '_alias');
+$-on: states.state-selectors($-input, 'checked', (), $-input-alias, $-switch);
+$-moving: list.join(
+	states.state-selectors($-input, 'hover', (), $-input-alias, $-switch),
+	states.state-selectors($-input, 'active', (), $-input-alias, $-switch),
+	$separator: comma
+);
+
+@include wrap-with-where(
+	$selector: ':is(#{list-to-string($-on)}):is(#{list-to-string($-moving)})',
+	$enabled: $zero-specificity-for-components
+) {
+	@include spread-map-into-attrs(
+		$map: (background-color: map.get($-switch-map, 'state', 'checked', 'background-color')),
+		$prefix: $component-name,
+		$variant: 'modifier-switch-element-input-state-checked',
+		$use-custom-props: $use-custom-props-for-components
+	);
 }
 
 }

@@ -123,13 +123,15 @@ $vv-checkbox: (
 						),
 					),
 					state: (
-						// A step past the rest under the pointer and when
-						// pressed. The press does not go a step further: in
-						// the dark theme `word-1` is light enough to leave the
-						// white knob at 1.97:1. On `word-2` it reads at 2.82:1
-						// in the dark theme with the default tint, the one case
-						// under 3:1 left, which only a knob of another colour
-						// in the dark theme would lift.
+						// The track of a switch that is off, a step past the
+						// rest under the pointer and when pressed. The press
+						// does not go a step further: in the dark theme
+						// `word-1` is light enough to leave the white knob at
+						// 1.97:1. On `word-2` the white knob of a switch that
+						// is off reads at 2.82:1 in the dark theme with the
+						// default tint, the one case under 3:1 left, which
+						// only a knob of another colour in the dark theme
+						// would lift.
 						hover: (
 							background-color: var(--color-word-2),
 						),
@@ -146,10 +148,11 @@ $vv-checkbox: (
 						),
 						// The graphic role of the brand, which keeps 3:1 on the
 						// surfaces in both themes: the plain brand fell to
-						// 1.03:1 in the dark theme with a dark brand. It is
-						// declared after the states above, so it holds under
-						// the pointer and when pressed as well, and the knob in
-						// `brand-contrast` keeps 4.66:1 against it.
+						// 1.03:1 in the dark theme with a dark brand. The knob
+						// in `brand-contrast` keeps 4.66:1 against it. Declared
+						// after the states above, it holds under the pointer
+						// and when pressed at zero specificity; without it the
+						// entry repeats it for those states, see there.
 						checked: (
 							background-image: none,
 							background-color: var(--color-brand-graphic),
