@@ -35,7 +35,7 @@
     "safari >= 16.4",
     "ios_saf >= 16.4"
   ],
-  "packageManager": "pnpm@12.28.0",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "dev": "vite --port 3000 --open",
     "build": "node ./scripts/build.js && node ./scripts/generateDesignTokens.js",
