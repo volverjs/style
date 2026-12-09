@@ -54,7 +54,7 @@ scrollbar-width: none;</pre>
 		</div>
 		<div class="flex flex-col gap-md min-w-0">
 			<div>
-				<p class="font-mono text-12 text-word-3 mb-8">.scrollbar-thin</p>
+				<p class="font-mono text-12 text-word-2 mb-8">.scrollbar-thin</p>
 				<div class="scrollbar-thin overflow-x-auto flex gap-8 pb-8">
 					<span class="vv-badge vv-badge--gray vv-badge--rounded shrink-0">All</span>
 					<span class="vv-badge vv-badge--gray vv-badge--rounded shrink-0">Invoices</span>
@@ -69,7 +69,7 @@ scrollbar-width: none;</pre>
 				</div>
 			</div>
 			<div>
-				<p class="font-mono text-12 text-word-3 mb-8">.scrollbar-none</p>
+				<p class="font-mono text-12 text-word-2 mb-8">.scrollbar-none</p>
 				<div class="scrollbar-none overflow-x-auto flex gap-8">
 					<span class="vv-badge vv-badge--gray vv-badge--rounded shrink-0">All</span>
 					<span class="vv-badge vv-badge--gray vv-badge--rounded shrink-0">Invoices</span>

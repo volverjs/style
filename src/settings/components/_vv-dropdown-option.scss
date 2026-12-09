@@ -54,14 +54,16 @@ $vv-dropdown-option: (
 				),
 			),
 		),
+		// The line that says the list is empty: text, so `word-2`, which
+		// keeps 4.5:1 on the list, where `word-3` fell to 3.54:1
 		inert: (
 			cursor: default,
-			color: var(--color-word-3),
+			color: var(--color-word-2),
 			font-size: 0.8em,
 			state: (
 				focus-visible: (
 					background-color: transparent,
-					color: var(--color-word-3),
+					color: var(--color-word-2),
 				),
 			),
 		),
@@ -95,6 +97,8 @@ $vv-dropdown-option: (
 			flex-shrink: 0,
 			align-items: center,
 			justify-content: center,
+			// The colour of an icon, a graphic and not text: `word-3` keeps
+			// 3:1 on every row, the tinted ones included, 3.04:1 at the least
 			color: var(--color-word-3),
 		),
 		content: (

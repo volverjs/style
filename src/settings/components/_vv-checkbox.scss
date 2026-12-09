@@ -100,7 +100,12 @@ $vv-checkbox: (
 					// control, so it keeps its generated custom property.
 					min-width: var(--spacing-44),
 					border-radius: var(--spacing-12),
-					background-color: var(--color-word-5),
+					// The track is a graphic that shows a state: 3:1 against
+					// the surface, `surface-2` included, and the white knob
+					// 3:1 against the track. `word-3` keeps 3.10:1 and 4.24:1,
+					// where `word-5` fell to 1.35:1 against the surface and
+					// left the knob at 2.14:1 in the light theme.
+					background-color: var(--color-word-3),
 					position: relative,
 					will-change: background-color,
 					transition: var(--transition-colors),
@@ -118,11 +123,20 @@ $vv-checkbox: (
 						),
 					),
 					state: (
+						// The track of a switch that is off, a step past the
+						// rest under the pointer and when pressed. The press
+						// does not go a step further: in the dark theme
+						// `word-1` is light enough to leave the white knob at
+						// 1.97:1. On `word-2` the white knob of a switch that
+						// is off reads at 2.82:1 in the dark theme with the
+						// default tint, the one case under 3:1 left, which
+						// only a knob of another colour in the dark theme
+						// would lift.
 						hover: (
-							background-color: var(--color-word-4),
+							background-color: var(--color-word-2),
 						),
 						active: (
-							background-color: var(--color-word-3),
+							background-color: var(--color-word-2),
 						),
 						indeterminate: (
 							background-image: none,
@@ -132,9 +146,16 @@ $vv-checkbox: (
 								),
 							),
 						),
+						// The graphic role of the brand, which keeps 3:1 on the
+						// surfaces in both themes: the plain brand fell to
+						// 1.03:1 in the dark theme with a dark brand. The knob
+						// in `brand-contrast` keeps 4.66:1 against it. Declared
+						// after the states above, it holds under the pointer
+						// and when pressed at zero specificity; without it the
+						// entry repeats it for those states, see there.
 						checked: (
 							background-image: none,
-							background-color: var(--color-brand),
+							background-color: var(--color-brand-graphic),
 							pseudo: (
 								after: (
 									[translate]:

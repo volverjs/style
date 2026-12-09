@@ -7,5 +7,5 @@ wrapperClass: flex-1
     <span class="vv-spinner" role="status" aria-label="Loading"></span>
     <span class="vv-spinner text-24" role="status" aria-label="Loading"></span>
     <span class="vv-spinner text-36 text-brand" role="status" aria-label="Loading"></span>
-    <span class="vv-spinner text-48 text-word-4" role="status" aria-label="Loading"></span>
+    <span class="vv-spinner text-48 text-word-3" role="status" aria-label="Loading"></span>
 </div>

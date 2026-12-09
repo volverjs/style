@@ -1,5 +1,6 @@
 @use 'sass:map';
 @use '../context' as *;
+@use '../tools/mixin-modules/states';
 
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-calendar);
@@ -20,6 +21,30 @@ $component-selector: '.#{ $component-name}';
 @include wrap-with-where($selector: '#{$component-selector}__day:focus-visible', $enabled: $zero-specificity-for-components) {
 	outline: var(--spacing-px) solid var(--color-brand-graphic);
 	outline-offset: var(--spacing-2);
+}
+
+// Today when it is the chosen day. The ring of today has to stand out from
+// the surface and from the day under the pointer, `surface-3`, and the fill
+// of the chosen day sits at the other end of the scale, `--color-word`: no
+// colour keeps 3:1 against both, and the ring of today fell to 2.37:1 on the
+// fill in the light theme and 1.98:1 in the dark one. On the chosen day the
+// ring is drawn in the surface, 2px inside the fill, which the first shadow
+// paints in the colour of the fill: the custom property of the chosen state
+// when the components use them, so an override of it reaches the band too,
+// the value of the map otherwise.
+$-day: '#{$component-selector}__day';
+$-today: list-to-string(states.state-selectors($-day, 'current-date'));
+$-chosen: list-to-string(states.state-selectors($-day, 'pressed'));
+$-chosen-fill: map.get($component-map, 'element', 'day', 'state', 'pressed', 'background-color');
+
+@if $use-custom-props-for-components {
+	$-chosen-fill: var(--#{$component-name}-element-day-state-pressed-background-color);
+}
+
+@include wrap-with-where($selector: ':is(#{$-today}):is(#{$-chosen})', $enabled: $zero-specificity-for-components) {
+	box-shadow:
+		inset 0 0 0 var(--spacing-2) #{$-chosen-fill},
+		inset 0 0 0 var(--spacing-3) var(--color-surface);
 }
 
 }

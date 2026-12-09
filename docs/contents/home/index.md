@@ -5,7 +5,7 @@
             <h1 class="vv-text vv-text--headline text-34 md:text-48 tracking-tighter lg:text-60 font-black my-md">
                 The Easy Way to Style
             </h1>
-            <h2 class="vv-text text-balance text-18 md:text-24 text-word-3 mt-0 mb-lg">
+            <h2 class="vv-text text-balance text-18 md:text-24 text-word-2 mt-0 mb-lg">
                 A highly customizable CSS library with components and
                 utilities.
             </h2>
@@ -74,7 +74,7 @@
             <h1 class="vv-text vv-text--headline vv-text--size-1 text-center">
                 👌 Zero Specificity
             </h1>
-            <h2 class="vv-text vv-text--copy text-balance vv-text--size-3 text-word-3 text-center mb-xl">
+            <h2 class="vv-text vv-text--copy text-balance vv-text--size-3 text-word-2 text-center mb-xl">
                 Everything is defined with
                 <code class="font-mono">:where()</code> so you can override all
                 definitions easily.
@@ -107,7 +107,7 @@
         <h1 class="vv-text vv-text--headline vv-text--size-1 text-center">
             🎨 Custom properties
         </h1>
-        <h2 class="vv-text vv-text--copy text-balance vv-text--size-3 text-word-3 text-center mb-xl">
+        <h2 class="vv-text vv-text--copy text-balance vv-text--size-3 text-word-2 text-center mb-xl">
             All attributes have a
             <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/--*" target="_blank" rel="noopener noreferrer"
                 class="vv-button vv-button--link">custom property</a>
@@ -143,7 +143,7 @@
         <h1 class="vv-text vv-text--headline vv-text--size-1 text-center">
             😱 Utility-first + BEM
         </h1>
-        <h2 class="vv-text vv-text--copy text-balance vv-text--size-3 text-word-3 text-center mb-xl">
+        <h2 class="vv-text vv-text--copy text-balance vv-text--size-3 text-word-2 text-center mb-xl">
             You can style utility-first (with a
             <a href="https://tailwindcss.com" target="_blank" rel="noopener noreferrer"
                 class="vv-button vv-button--link">Tailwind CSS</a>-like

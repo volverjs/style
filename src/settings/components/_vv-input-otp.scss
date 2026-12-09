@@ -39,8 +39,10 @@ $vv-input-otp: (
 				),
 			),
 		),
+		// A glyph hidden from assistive technology between two groups: a
+		// graphic, 3:1, which `word-4` missed at 2.57:1
 		separator: (
-			color: var(--color-word-4),
+			color: var(--color-word-3),
 		),
 	),
 	modifier: (

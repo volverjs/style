@@ -29,6 +29,8 @@ $vv-attachment: (
 			overflow: hidden,
 			border-radius: var(--rounded-md),
 			background-color: var(--color-surface-2),
+			// The colour of an icon, a graphic and not text: `word-3` keeps
+			// 3:1 on the media, 3.10:1 at the least
 			color: var(--color-word-3),
 			font-size: var(--text-16),
 		),
@@ -52,9 +54,10 @@ $vv-attachment: (
 			text-overflow: ellipsis,
 			white-space: nowrap,
 		),
+		// Text: `word-2`, where `word-4` read at 2.34:1 on the block
 		description: (
 			overflow: hidden,
-			color: var(--color-word-4),
+			color: var(--color-word-2),
 			font-variant-numeric: tabular-nums,
 			text-overflow: ellipsis,
 			white-space: nowrap,

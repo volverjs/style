@@ -42,13 +42,13 @@ Set `--icon-size` to the rendered size of the icon. It defaults to `1em`, the si
 	<div class="grid md:grid-cols-2 gap-lg max-w-384">
 		<ul class="flex flex-col gap-sm">
 			<li class="flex gap-sm items-center">
-				<IconifyIcon icon="akar-icons:check" class="text-brand" />
+				<iconify-icon icon="akar-icons:check" class="text-brand shrink-0"></iconify-icon>
 				<span>self-center centers the icon on the whole block</span>
 			</li>
 		</ul>
 		<ul class="flex flex-col gap-sm">
 			<li class="flex gap-sm">
-				<IconifyIcon icon="akar-icons:check" class="text-brand self-first-line" />
+				<iconify-icon icon="akar-icons:check" class="text-brand self-first-line"></iconify-icon>
 				<span>self-first-line keeps the icon on the first line</span>
 			</li>
 		</ul>
