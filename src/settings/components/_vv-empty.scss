@@ -1,7 +1,8 @@
 // "There is nothing here yet": what a list, a table or a page shows in place
 // of its content, with an optional way out (create, import, clear the filters).
-// The message is quiet on purpose: `word-3` for the block, `word-1` for the
-// title alone, no colour of state.
+// The message is quiet on purpose: `word-2` for the block, `word-1` for the
+// title alone, no colour of state. `word-3` read under 4.5:1 in the dark
+// theme, down to 3.88:1 on the plain surface with a violet tint.
 $vv-empty: (
 	display: flex,
 	flex-direction: column,
@@ -9,7 +10,7 @@ $vv-empty: (
 	justify-content: center,
 	gap: var(--spacing-sm),
 	padding: var(--spacing-xl) var(--spacing-lg),
-	color: var(--color-word-3),
+	color: var(--color-word-2),
 	text-align: center,
 	element: (
 		// An icon or an illustration. The font size sets the icon, which

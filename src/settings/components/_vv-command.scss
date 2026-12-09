@@ -21,6 +21,9 @@ $vv-command: (
 			gap: var(--spacing-8),
 			padding-inline: var(--spacing-12),
 			border-bottom: var(--border) solid var(--color-surface-3),
+			// The icon of the search, a graphic and not text: `word-3` keeps
+			// 3:1 on the block, 3.88:1 at the least. The input and its
+			// placeholder have colours of their own.
 			color: var(--color-word-3),
 			transition: border-color var(--duration-150) var(--ease-out),
 			// The field has no ring of its own: the divider under it takes
@@ -53,7 +56,7 @@ $vv-command: (
 		),
 		heading: (
 			padding: var(--spacing-8) var(--spacing-8) var(--spacing-4),
-			color: var(--color-word-3),
+			color: var(--color-word-2),
 			font-size: var(--text-12),
 			font-weight: var(--font-semibold),
 		),
@@ -92,7 +95,7 @@ $vv-command: (
 		),
 		empty: (
 			padding: var(--spacing-lg) var(--spacing-12),
-			color: var(--color-word-3),
+			color: var(--color-word-2),
 			text-align: center,
 		),
 	),

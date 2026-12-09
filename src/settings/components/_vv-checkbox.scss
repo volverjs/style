@@ -121,6 +121,8 @@ $vv-checkbox: (
 						hover: (
 							background-color: var(--color-word-4),
 						),
+						// A graphic and not text: `word-3` keeps 3:1 on the
+						// surfaces down to `surface-2`, 3.10:1 at the least
 						active: (
 							background-color: var(--color-word-3),
 						),
