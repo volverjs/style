@@ -87,7 +87,8 @@ $vv-calendar: (
 				),
 				// The ring says which day is today, a state: 3:1 against the
 				// day, which is `surface-3` under the pointer, where `word-3`
-				// falls to 2.65:1 and `word-2` keeps 4.19:1
+				// falls to 2.65:1 and `word-2` keeps 4.19:1. On the chosen
+				// day the entry draws it in the surface, inside the fill.
 				current-date: (
 					font-weight: var(--font-semibold),
 					box-shadow: inset 0 0 0 var(--spacing-px) var(--color-word-2),
