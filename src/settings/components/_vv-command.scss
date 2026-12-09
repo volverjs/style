@@ -91,7 +91,9 @@ $vv-command: (
 			align-items: center,
 			gap: 0.25em,
 			margin-inline-start: auto,
-			color: var(--color-word-4),
+			// The text between the keys, which take the colour of `vv-kbd`:
+			// `word-2`, down to 4.91:1 on a selected option
+			color: var(--color-word-2),
 		),
 		empty: (
 			padding: var(--spacing-lg) var(--spacing-12),

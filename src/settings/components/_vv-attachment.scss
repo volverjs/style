@@ -54,9 +54,10 @@ $vv-attachment: (
 			text-overflow: ellipsis,
 			white-space: nowrap,
 		),
+		// Text: `word-2`, where `word-4` read at 2.34:1 on the block
 		description: (
 			overflow: hidden,
-			color: var(--color-word-4),
+			color: var(--color-word-2),
 			font-variant-numeric: tabular-nums,
 			text-overflow: ellipsis,
 			white-space: nowrap,

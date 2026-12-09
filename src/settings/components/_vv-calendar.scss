@@ -55,7 +55,8 @@ $vv-calendar: (
 		weekday: (
 			_alias: 'th',
 			padding-block-end: var(--spacing-4),
-			color: var(--color-word-4),
+			// Text: `word-2`, where `word-4` read at 2.57:1
+			color: var(--color-word-2),
 			font-size: var(--text-12),
 			font-weight: var(--font-normal),
 			text-align: center,
@@ -84,9 +85,12 @@ $vv-calendar: (
 				hover: (
 					background-color: var(--color-surface-3),
 				),
+				// The ring says which day is today, a state: 3:1 against the
+				// day, which is `surface-3` under the pointer, where `word-3`
+				// falls to 2.65:1 and `word-2` keeps 4.19:1
 				current-date: (
 					font-weight: var(--font-semibold),
-					box-shadow: inset 0 0 0 var(--spacing-px) var(--color-word-4),
+					box-shadow: inset 0 0 0 var(--spacing-px) var(--color-word-2),
 				),
 				// After the hover and today: the chosen day keeps its fill
 				pressed: (

@@ -20,7 +20,9 @@ $vv-empty: (
 			align-items: center,
 			justify-content: center,
 			margin-block-end: var(--spacing-xs),
-			color: var(--color-word-4),
+			// A graphic: `word-3` keeps 3:1 down to `surface-2`, where
+			// `word-4` fell to 2.06:1
+			color: var(--color-word-3),
 			font-size: var(--text-32),
 			line-height: var(--leading-none),
 		),

@@ -39,7 +39,10 @@ $vv-questionnaire: (
 					position: absolute,
 					inset-block: 0,
 					inset-inline-start: 0,
-					background-color: var(--color-word-4),
+					// The bar against its track, `surface-3`: 3:1 needs
+					// `word-2`, where `word-3` falls to 2.65:1 and `word-4`
+					// fell to 1.76:1
+					background-color: var(--color-word-2),
 					transition: inline-size var(--duration-300) var(--ease-out),
 					[inline-size]: var(--questionnaire-progress, 0%),
 				),

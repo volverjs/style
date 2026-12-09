@@ -118,13 +118,15 @@ $vv-checkbox: (
 						),
 					),
 					state: (
-						hover: (
-							background-color: var(--color-word-4),
-						),
 						// A graphic and not text: `word-3` keeps 3:1 on the
-						// surfaces down to `surface-2`, 3.10:1 at the least
-						active: (
+						// surfaces down to `surface-2`, 3.10:1 at the least,
+						// where `word-4` fell to 2.06:1. The press goes a
+						// step further, so it still shows over the hover.
+						hover: (
 							background-color: var(--color-word-3),
+						),
+						active: (
+							background-color: var(--color-word-2),
 						),
 						indeterminate: (
 							background-image: none,

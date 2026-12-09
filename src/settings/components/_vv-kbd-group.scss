@@ -1,9 +1,10 @@
 // The keys of a combination side by side, with what joins them (a `+`, a
-// `then`) written in the markup between them
+// `then`) written in the markup between them. That is text, in `word-2`: in
+// `word-4` it read at 2.02:1 on the focused option of a dropdown.
 $vv-kbd-group: (
 	display: inline-flex,
 	align-items: center,
 	gap: 0.25em,
-	color: var(--color-word-4),
+	color: var(--color-word-2),
 	white-space: nowrap,
 ) !default;
