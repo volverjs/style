@@ -52,19 +52,33 @@ $vv-dialog: (
 	background-color: var(--color-backdrop),
 	backdrop-filter: var(--blur-sm),
 	opacity: var(--opacity-100),
+	// A dialog opened with `showModal()` fades in from the `@starting-style`
+	// of the component entry. It closes at once: a fade out needs
+	// `allow-discrete` on the closed dialog, which would keep a dialog that
+	// `@volverjs/ui-vue` hides with an inline `display: none` on the page,
+	// invisible and in the way of the pointer, for the length of the
+	// transition. The fade is declared on the block, where a closed dialog
+	// has no box to animate, and not on the `open` state: compiled without
+	// zero specificity a state outranks the classes of the Vue transitions
+	// below, and its timing replaced theirs. A plain declaration, since
+	// `transition` at the root of the map names those transitions.
+	[transition]: var(--transition-opacity),
 	state: (
 		close: (
 			display: none,
 		),
-		// A dialog opened with `showModal()` fades in from the
-		// `@starting-style` of the component entry. It closes at once: a fade
-		// out needs `allow-discrete` on the closed dialog, which would keep a
-		// dialog that `@volverjs/ui-vue` hides with an inline `display: none`
-		// on the page, invisible and in the way of the pointer, for the
-		// length of the transition. The Vue transitions below run as before.
+		// The open dialog clips what overflows instead of hiding it: `hidden`
+		// still makes it a scroll container, which a script or the focus can
+		// scroll. `@volverjs/ui-vue` calls `showModal()` while a transition
+		// still holds the panel out of the window, and the focus it gives
+		// scrolled the dialog to the moved element, which undid the move: a
+		// tall panel under `fade-block` faded in below its place, stood still
+		// and jumped up at the end, and a drawer under `slide-inline-end`
+		// faded in where it stops without sliding. The content scrolls in
+		// `__content`, inside a wrapper bounded in height, never in the
+		// dialog itself.
 		open: (
-			overflow: hidden,
-			transition: var(--transition-opacity),
+			overflow: clip,
 		),
 	),
 	element: (
@@ -189,6 +203,45 @@ $vv-dialog: (
 				),
 			),
 		),
+		// For a panel that covers most of the window, which `fade-block`
+		// brings in from below over its whole height: it grows a little into
+		// place while it fades in, and closes faster than it opens. The panel
+		// takes the timing of the dialog, since Vue ends the transition when
+		// the dialog's own ends and a longer one on the panel would be cut.
+		zoom: (
+			enter-active: (
+				transition: opacity var(--duration-200) var(--ease-out),
+				element: (
+					wrapper: (
+						transition: scale var(--duration-200) var(--ease-out),
+					),
+				),
+			),
+			leave-active: (
+				transition: opacity var(--duration-150) var(--ease-in),
+				element: (
+					wrapper: (
+						transition: scale var(--duration-150) var(--ease-in),
+					),
+				),
+			),
+			enter-from: (
+				opacity: var(--opacity-0),
+				element: (
+					wrapper: (
+						scale: 0.97,
+					),
+				),
+			),
+			leave-to: (
+				opacity: var(--opacity-0),
+				element: (
+					wrapper: (
+						scale: 0.98,
+					),
+				),
+			),
+		),
 		slide-inline-end: (
 			active: (
 				transition: var(--transition-opacity),
@@ -270,13 +323,15 @@ $vv-dialog: (
 				),
 			),
 		),
+		// The whole window: the wrapper drops the limits every other dialog
+		// stops at
 		fullscreen: (
 			padding: 0,
 			element: (
 				wrapper: (
 					border-radius: var(--rounded-none),
-					max-width: auto,
-					max-height: auto,
+					max-width: none,
+					max-height: none,
 					width: 100%,
 					height: 100%,
 				),
