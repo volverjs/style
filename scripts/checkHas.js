@@ -256,18 +256,18 @@ const simplesOf = (compound) => {
 // #region features
 // The features Blink keeps for a compound, as strings (`#id`, `.class`,
 // `[attribute]`, `tag`), or an empty list
+const FEATURE_OF_KIND = {
+	id: (name) => `#${name}`,
+	class: (name) => `.${name}`,
+	attribute: (name) => `[${name}]`,
+}
+
 const featuresOf = (compound) => {
 	const simples = simplesOf(compound)
 	for (const kind of ['id', 'class', 'attribute']) {
 		const simple = simples.find((item) => item.kind === kind)
 		if (simple) {
-			return [
-				kind === 'id'
-					? `#${simple.name}`
-					: kind === 'class'
-						? `.${simple.name}`
-						: `[${simple.name}]`,
-			]
+			return [FEATURE_OF_KIND[kind](simple.name)]
 		}
 	}
 	const tag = simples.find((item) => item.kind === 'tag' && item.name !== '*')
@@ -282,10 +282,7 @@ const featuresOf = (compound) => {
 			/^(is|where)$/.test(simple.name)
 		) {
 			const argumentFeatures = splitList(simple.argument).map(
-				(argument) => {
-					const compounds = compoundsOf(argument)
-					return featuresOf(compounds[compounds.length - 1])
-				},
+				(argument) => featuresOf(compoundsOf(argument).at(-1)),
 			)
 			if (argumentFeatures.every((features) => features.length)) {
 				return [...new Set(argumentFeatures.flat())]
@@ -387,7 +384,7 @@ for (const file of files) {
 			// pseudo-element of the shadow tree is a compound of its own, after
 			// an implicit combinator, so a `:has()` in the compound it follows
 			// (`.a:has(.b)::placeholder`) is not the subject either.
-			const subject = compounds[compounds.length - 1]
+			const subject = compounds.at(-1)
 			const pseudoElement = simplesOf(subject).find(
 				(simple) => simple.kind === 'pseudo-element',
 			)
