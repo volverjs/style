@@ -64,6 +64,15 @@ wrapperClass: grid grid-cols-2 flex-1 sm:grid-cols-3 gap-md items-center
                     value="scale" />
                 scale
             </label>
+            <label class="vv-radio" for="zoom">
+                <input
+                    v-model="transition"
+                    id="zoom"
+                    type="radio"
+                    name="transition"
+                    value="zoom" />
+                zoom
+            </label>
             <label class="vv-radio" for="slide-inline-end">
                 <input
                     v-model="transition"

@@ -200,6 +200,45 @@ $vv-dialog: (
 				),
 			),
 		),
+		// For a panel that covers most of the window, which `fade-block`
+		// brings in from below over its whole height: it grows a little into
+		// place while it fades in, and closes faster than it opens. The panel
+		// takes the timing of the dialog, since Vue ends the transition when
+		// the dialog's own ends and a longer one on the panel would be cut.
+		zoom: (
+			enter-active: (
+				transition: opacity var(--duration-200) var(--ease-out),
+				element: (
+					wrapper: (
+						transition: scale var(--duration-200) var(--ease-out),
+					),
+				),
+			),
+			leave-active: (
+				transition: opacity var(--duration-150) var(--ease-in),
+				element: (
+					wrapper: (
+						transition: scale var(--duration-150) var(--ease-in),
+					),
+				),
+			),
+			enter-from: (
+				opacity: var(--opacity-0),
+				element: (
+					wrapper: (
+						scale: 0.97,
+					),
+				),
+			),
+			leave-to: (
+				opacity: var(--opacity-0),
+				element: (
+					wrapper: (
+						scale: 0.98,
+					),
+				),
+			),
+		),
 		slide-inline-end: (
 			active: (
 				transition: var(--transition-opacity),
