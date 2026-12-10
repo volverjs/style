@@ -62,8 +62,19 @@ $vv-dialog: (
 		// dialog that `@volverjs/ui-vue` hides with an inline `display: none`
 		// on the page, invisible and in the way of the pointer, for the
 		// length of the transition. The Vue transitions below run as before.
+		//
+		// The open dialog clips what overflows instead of hiding it: `hidden`
+		// still makes it a scroll container, which a script or the focus can
+		// scroll. `@volverjs/ui-vue` calls `showModal()` while a transition
+		// still holds the panel out of the window, and the focus it gives
+		// scrolled the dialog to the moved element, which undid the move: a
+		// tall panel under `fade-block` faded in below its place, stood still
+		// and jumped up at the end, and a drawer under `slide-inline-end`
+		// faded in where it stops without sliding. The content scrolls in
+		// `__content`, inside a wrapper bounded in height, never in the
+		// dialog itself.
 		open: (
-			overflow: hidden,
+			overflow: clip,
 			transition: var(--transition-opacity),
 		),
 	),
@@ -270,13 +281,15 @@ $vv-dialog: (
 				),
 			),
 		),
+		// The whole window: the wrapper drops the limits every other dialog
+		// stops at
 		fullscreen: (
 			padding: 0,
 			element: (
 				wrapper: (
 					border-radius: var(--rounded-none),
-					max-width: auto,
-					max-height: auto,
+					max-width: none,
+					max-height: none,
 					width: 100%,
 					height: 100%,
 				),
