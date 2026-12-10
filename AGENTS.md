@@ -54,9 +54,10 @@ npm run lint           # eslint over the repository
 npm run build          # compiles dist/ and regenerates design-tokens.json
 npm run stylelint:dist # stylelint over the compiled dist/**/*.css
 npm run check:colors   # contrast tokens and tint derived neutrals, see scripts/checkColors.js
+npm run check:has      # what the :has() rules of dist/ cost the page, see scripts/checkHas.js
 ```
 
-Apart from `check:colors`, there are no unit tests. Correctness is established by compiling and
+Apart from `check:colors` and `check:has`, there are no unit tests. Correctness is established by compiling and
 reading the emitted CSS, so the two checks below carry the weight tests would carry elsewhere.
 
 ### The compiled output is the test
@@ -148,6 +149,34 @@ outputs: that is what tells you which rules moved.
   The HSL channel branch, `$use-color-mix: false`, is the one for browsers without relative
   color syntax: it emits none, a readable role there is its shade, the contrast texts and the
   covers are chosen at compile time, and `check:colors` fails on any that slips through.
+- **A `:has()` costs the whole page, not its rule.** Chrome keeps one invalidation set for
+  `:has()`, shared by every rule of the page, those of an application included, and an anchor
+  of a `:has()` that is not the subject (`.a:has(.b) .c`) restyles the elements of its subtree
+  that carry a feature of that set. Blink puts one feature per compound in it, an id before a
+  class, a class before an attribute, an attribute before a tag (`input[type=x]` brings `[type]`,
+  every button of the page), and an `:is()` brings those of all its arguments. Four shapes made
+  the chat page of an application, which had such a `:has()` on its container, restyle 911
+  elements for each rewrite of a message, 149 ms on a Samsung S10, and 12.5 ms once they were
+  gone: `*:has(> .vv-tooltip)`, a `:has()` with no feature of its own, which Chrome evaluates
+  and marks on every element so that any change restyles the ancestors up to `<html>`; the
+  `dirty` `::placeholder` of the floating fields after `:not(:has(...))`, a pseudo-element
+  reached through the user agent shadow tree whose compound has no feature, which makes the
+  shared set whole subtree (the walks now leave such a pseudo-element to the selectors without
+  `:has()`, see `split-shadow-pseudo-elements` in `_attrs.scss`); `label:has(input[type=x])
+  input[type=x]` in the preflight, a redundant `:has()` that brought `[type]`; and the icons of
+  `field-row`, reached as bare `svg` and `[data-icon]` too, every icon of the page, now through
+  their class alone. `check:has` fails on all four.
+  Measure a `:has()` in a fresh page per variant of the CSS: Chrome keeps its marks on the
+  elements after a rule is deleted from the CSSOM, so deleting and re-adding rules in one page
+  gives every rule the cost of the worst one. Measure with a `:has()` of an application on a high
+  container in the page, and buttons and icons under it: without it most of this does not show.
+  Still open: `field-row` reaches the control as a bare `input` or `select` too, for markup
+  without its element, which puts those tags in the set; `check:has` lets the tags of form
+  controls pass, and what they cost in a page of many fields under a high anchor is not measured.
+  And `spread-map-into-control-states` extends the placeholders of the `disabled` and `readonly`
+  states, and of their elements, with `.block:has(...)` selectors: a `::placeholder` under those
+  states in a map would come back with a `:has()` before it. No map has one today, and
+  `check:has` fails on it.
 - **An element has no modifiers.** A `modifier` key inside an `element` map is not emitted as
   `.block__element--modifier`: its declarations are flattened into the rule of the element
   itself, so they apply to every instance and win over the declarations before them. Express a
