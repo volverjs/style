@@ -14,13 +14,20 @@ $component-selector: '.#{ $component-name}';
 	$bps: $breakpoints
 );
 
-// The trigger the tooltip sits in, a button or a link as the documentation
-// asks. With any element as the anchor, `*:has(> .vv-tooltip)` was evaluated
-// on every element of the page and Chrome marked them all: each change of the
-// DOM then restyled its ancestors one by one up to `<html>`. `:where()` keeps
-// the specificity of `*:has(> .vv-tooltip)`.
+// The trigger the tooltip sits in: a button or a link, as the documentation
+// asks, or the item of `vv-nav` or `vv-dropdown` that the `v-tooltip`
+// directive of `@volverjs/ui-vue` renders it in, since Vue puts a directive
+// on the root of a component (`VvNavItem` is an `li`, `VvDropdownAction` the
+// `div` of its item, the button or the link is a child). With any element as
+// the anchor, `*:has(> .vv-tooltip)` was evaluated on every element of the
+// page and Chrome marked them all: each change of the DOM then restyled its
+// ancestors one by one up to `<html>`. `:where()` keeps the specificity of
+// `*:has(> .vv-tooltip)`.
+$-nav-item: '.#{map.get($components-names, vv-nav)}__item';
+$-dropdown-item: '.#{map.get($components-names, vv-dropdown)}__item';
+
 @include wrap-with-where(
-	$selector: ':where(button, a):has(> #{$component-selector})',
+	$selector: ':where(button, a, #{$-nav-item}, #{$-dropdown-item}):has(> #{$component-selector})',
 	$enabled: $zero-specificity-for-components
 ) {
 	position: relative;
