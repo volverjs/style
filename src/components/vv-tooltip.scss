@@ -14,15 +14,23 @@ $component-selector: '.#{ $component-name}';
 	$bps: $breakpoints
 );
 
+// The trigger the tooltip sits in, a button or a link as the documentation
+// asks. With any element as the anchor, `*:has(> .vv-tooltip)` was evaluated
+// on every element of the page and Chrome marked them all: each change of the
+// DOM then restyled its ancestors one by one up to `<html>`. `:where()` keeps
+// the specificity of `*:has(> .vv-tooltip)`.
 @include wrap-with-where(
-	$selector: '*:has(> #{$component-selector})',
+	$selector: ':where(button, a):has(> #{$component-selector})',
 	$enabled: $zero-specificity-for-components
 ) {
 	position: relative;
 }
 
+// A hovered or focused parent of the tooltip, whatever the element: a parent
+// matching `:hover` and holding the tooltip as a child is what `*:has(>
+// .vv-tooltip):hover > .vv-tooltip` read, without a `:has()`.
 @include wrap-with-where(
-	$selector: '*:has(> #{$component-selector}):hover > #{$component-selector}, *:has(> #{$component-selector}):focus-visible > #{$component-selector}, *:has(> #{$component-selector}).hover > #{$component-selector}, *:has(> #{$component-selector}).focus-visible > #{$component-selector}',
+	$selector: ':hover > #{$component-selector}, :focus-visible > #{$component-selector}, .hover > #{$component-selector}, .focus-visible > #{$component-selector}',
 	$enabled: $zero-specificity-for-components
 ) {
 	@extend %vv-tooltip--visible !optional;

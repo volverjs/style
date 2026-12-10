@@ -297,10 +297,19 @@
 				}
 			}
 
+			// The label takes the look of the block through `:has()`, the
+			// control inside it does not need one: a checkbox in a label is
+			// in a label that has a checkbox. Written `label:has(input)
+			// input`, the rule put `[type]`, the attribute Chrome keeps for
+			// the compound, in the invalidation set of `:has()` that the
+			// whole page shares, and an application's `:has()` on a high
+			// container restyled every button below it.
 			&:where(label:has(input[type='checkbox'])) {
 				@extend %w-full !optional;
 				@extend %vv-checkbox !optional;
+			}
 
+			&:where(label) {
 				:where(input[type='checkbox']) {
 					@extend %vv-checkbox__input !optional;
 
@@ -323,7 +332,9 @@
 			// switch
 			&:where(label:has(input[type='checkbox'][role='switch'])) {
 				@extend %vv-checkbox--switch !optional;
+			}
 
+			&:where(label) {
 				:where(input[type='checkbox'][role='switch']) {
 					@extend %vv-checkbox-modifier-switch__input !optional;
 
@@ -365,7 +376,9 @@
 			&:where(label:has(input[type='radio'])) {
 				@extend %w-full !optional;
 				@extend %vv-radio !optional;
+			}
 
+			&:where(label) {
 				:where(input[type='radio']) {
 					@extend %vv-radio__input !optional;
 

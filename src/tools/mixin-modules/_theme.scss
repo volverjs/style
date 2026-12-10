@@ -357,14 +357,7 @@ $-state-block: null;
 		}
 
 		// Element base styles
-		@include wrap-with-where($selector: $rule-selectors, $enabled: $zero-specificity) {
-			@include spread-map-into-attrs(
-				$map: $el-value,
-				$prefix: $prefix,
-				$use-custom-props: false,
-				$ignore: (modifier, element, state, breakpoint)
-			);
-		}
+		@include _theme-rule($el-value, $rule-selectors, $prefix, $zero-specificity);
 
 		// States inside element: on the element itself, wherever it sits.
 		// They used to take the parent as their base, which put the state of
@@ -380,6 +373,38 @@ $-state-block: null;
 				$bps: $bps,
 				$zero-specificity: $zero-specificity
 			);
+		}
+	}
+}
+
+// The declarations of a map under a list of selectors, without `@extend`. A
+// pseudo-element reached through the user agent shadow tree takes only the
+// selectors without a `:has()`, as in the light walk: see
+// `split-shadow-pseudo-elements`.
+@mixin _theme-rule($map, $selectors, $prefix, $zero-specificity) {
+	$split: split-shadow-pseudo-elements($map, $selectors);
+	$shadow-map: list.nth($split, 2);
+
+	@include wrap-with-where($selector: $selectors, $enabled: $zero-specificity) {
+		@include spread-map-into-attrs(
+			$map: list.nth($split, 1),
+			$prefix: $prefix,
+			$use-custom-props: false,
+			$ignore: (modifier, element, state, breakpoint)
+		);
+	}
+
+	@if $shadow-map {
+		$shadow-selectors: selectors-without-has($selectors);
+
+		@if list.length($shadow-selectors) > 0 {
+			@include wrap-with-where($selector: $shadow-selectors, $enabled: $zero-specificity) {
+				@include spread-map-into-attrs(
+					$map: $shadow-map,
+					$prefix: $prefix,
+					$use-custom-props: false
+				);
+			}
 		}
 	}
 }
@@ -410,14 +435,9 @@ $-state-block: null;
 				$state-selectors: list.join($state-selectors, -theme-suffix($alias-selector, '.#{$state-name}'), $separator: comma);
 			}
 
-			@include wrap-with-where($selector: $state-selectors, $enabled: $zero-specificity) {
-				@include spread-map-into-attrs(
-					$map: $state-value,
-					$prefix: $prefix,
-					$use-custom-props: false,
-					$ignore: (modifier, element, state, breakpoint)
-				);
-			}
+			// A state of an element under a state read through `:has()` takes
+			// the `:has()` of its parent in these classes too
+			@include _theme-rule($state-value, $state-selectors, $prefix, $zero-specificity);
 
 			// The suffixes the base map gives a state of its own block
 			$overrides: ();
@@ -441,14 +461,7 @@ $-state-block: null;
 			}
 
 			@if list.length($suffix-selectors) > 0 {
-				@include wrap-with-where($selector: $suffix-selectors, $enabled: $zero-specificity) {
-					@include spread-map-into-attrs(
-						$map: $state-value,
-						$prefix: $prefix,
-						$use-custom-props: false,
-						$ignore: (modifier, element, state, breakpoint)
-					);
-				}
+				@include _theme-rule($state-value, $suffix-selectors, $prefix, $zero-specificity);
 			}
 
 			// Elements inside state, under every selector the state matches:

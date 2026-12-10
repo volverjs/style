@@ -4,6 +4,7 @@
 @use 'sass:string';
 @use 'sass:list';
 @use 'sass:math';
+@use 'sass:selector';
 
 @function color-hue($color) {
 	@return color.channel($color, 'hue', $space: hsl);
@@ -1033,6 +1034,22 @@
 			$result: $result + $glue + $e;
 		} @else if $e {
 			$result: $e;
+		}
+	}
+
+	@return $result;
+}
+
+// The selectors of a list that hold no `:has()`, as a comma separated list of
+// strings, empty when every one of them does
+// @param {String|List} $selectors - Selector list
+// @return {List} The selectors without `:has()`
+@function selectors-without-has($selectors) {
+	$result: ();
+
+	@each $item in selector.parse($selectors) {
+		@if not string.index('#{$item}', ':has(') {
+			$result: list.append($result, '#{$item}', $separator: comma);
 		}
 	}
 

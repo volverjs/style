@@ -171,7 +171,9 @@ fit beside it. The input gets less only when what follows it (unit, actions, cou
 it shrinks, or with an `__input-before` takes a line of its own between that content and
 what follows it. The same holds for `vv-select`, `vv-input-file`, `vv-input-range` and the
 `__before`/`__after` of `vv-field`. In `vv-input-text` and `vv-select` a `--floating`
-label stays floated while there is an `__input-before`.
+label stays floated while there is an `__input-before`. An icon that is a direct child of the
+wrapper joins that row through its class, `__icon` or `__icon-after`, as `@volverjs/ui-vue`
+renders it: a bare `svg` or `[data-icon]` there keeps the absolute position of the icon.
 
 ## vv-textarea
 

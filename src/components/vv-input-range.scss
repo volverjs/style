@@ -31,6 +31,7 @@ $component-map: $vv-input-range;
 	$block: $component-name,
 	$control: (),
 	$trailing: ('value', 'input-after'),
+	$icons: (),
 	$before-min-height: null,
 	$zero-specificity: $zero-specificity-for-components
 );
