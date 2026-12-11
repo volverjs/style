@@ -8,3 +8,9 @@ allowBuilds:
 # list it forced was a moving target, each fresh dependency had to be pinned
 # into it by hand before it could be installed.
 minimumReleaseAge: 0
+# `vue-inbrowser-compiler-sucrase`, which `vue-live` brings to the docs, pins
+# `sucrase` 3.29.0, whose `glob` 7.1.6 falls under GHSA-c6wh-w8c3-cv3g (every
+# `glob` up to 14.0.5). `sucrase` 3.35 drops `glob` for `tinyglobby` and keeps
+# the `transform()` the compiler calls. Remove once the compiler moves on.
+overrides:
+  vue-inbrowser-compiler-sucrase>sucrase: 3.35.1

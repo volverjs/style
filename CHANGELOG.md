@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.40]
+
+### Changed
+
+* The documentation's `vue-live` compiles its examples with `sucrase` 3.35.1 instead of 3.29.0, through an override in `pnpm-workspace.yaml`: `vue-inbrowser-compiler-sucrase` 4.72.4, its last release, pins 3.29.0, which brings `glob` 7.1.6, under GHSA-c6wh-w8c3-cv3g (every `glob` up to 14.0.5). `sucrase` 3.35 uses `tinyglobby` instead of `glob`, and the lockfile now holds only `glob` 15. The compiler turns a TypeScript example as before, the documentation builds, and `dist/` and `design-tokens.json` are identical byte for byte to 0.1.39 as published. The published package has no dependencies at runtime.
+
 ## [0.1.39] - 2026-12-11
 
 ### Added
