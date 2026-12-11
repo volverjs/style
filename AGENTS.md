@@ -189,6 +189,21 @@ outputs: that is what tells you which rules moved.
   still dressed: a bare `<button>` inside an action badge comes out as a primary button, 77.1px
   wide instead of 46.7px. Give such a child its element class, or wrap the block in
   `.preflight-revert`. A new component that owns bare children should document that.
+- **Without zero specificity, the order of the states in a map stops deciding.** With
+  `$zero-specificity-for-components` on, the default, every rule the generator emits from a
+  component map sits whole in `:where()` and the later one wins, so a map lists `checked` after
+  `hover` and `active` to keep a choice over a passing state. A rule a component writes by hand
+  keeps the weight of what it leaves outside `:where()`: `.vv-button-group--block
+  :where(.vv-button)` weighs (0,1,0) with the option on, and order alone does not override it.
+  Compiled with the option off, which an application may choose, the selectors
+  keep their weight, and the shared suffix of `hover` and `active` adds two pseudo-classes:
+  `.vv-checkbox--switch > input[type=checkbox]:not([disabled]):hover`, (0,4,1), outranked
+  `:checked`, (0,3,1), so a switch that was on took the track of a switch that is off under the
+  pointer and when pressed (0.1.37, found by CodeRabbit on #146). A state that has to win over
+  another one it can meet on the same element needs a rule of its own that carries both,
+  `:is(<selectors of the first>):is(<selectors of the second>)`, built with `state-selectors()`
+  as `vv-checkbox.scss` does, and a compile with the option off to prove it. The classes of a
+  state (`.hover`, `__input--hover`) weigh the same as `.checked` and keep the order.
 - **A selector that looks into the block also looks into the content of its slots.** A bare
   tag in an `_alias` or in the `$control` of `spread-map-into-control-states` reached a control
   in `__input-after`, styled it as the field and dimmed the field when it was disabled, and the
