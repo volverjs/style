@@ -426,9 +426,19 @@ $-state-block: null;
 				}
 			}
 
+			// A pseudo-element reached through the user agent shadow tree
+			// takes only the selectors without a `:has()`: under the `dirty`
+			// state of a floating field, `:not(:has(:placeholder-shown))
+			// ::placeholder` made every `:has()` anchor of the page restyle
+			// its whole subtree (see `split-shadow-pseudo-elements`).
+			$rule-selector: list-to-string(($selector, $alias));
+			$split: split-shadow-pseudo-elements($value, $rule-selector);
+			$attrs-map: list.nth($split, 1);
+			$shadow-map: list.nth($split, 2);
+
 			%#{$prefix + '__' + $element} {
 				@include spread-map-into-attrs(
-					$map: $value,
+					$map: $attrs-map,
 					$prefix: $prefix,
 					$variant: #{$key}-#{$element},
 					$deep: true,
@@ -438,10 +448,36 @@ $-state-block: null;
 			}
 
 			@include wrap-with-where(
-				$selector: list-to-string(($selector, $alias)),
+				$selector: $rule-selector,
 				$enabled: $zero-specificity
 			) {
 				@extend %#{$prefix + '__' + $element};
+			}
+
+			@if $shadow-map {
+				$shadow-selectors: selectors-without-has($rule-selector);
+
+				// `--` keeps the name apart from the placeholder of an element
+				// whose own name ends in `-shadow-pseudo`
+				@if list.length($shadow-selectors) > 0 {
+					%#{$prefix + '__' + $element + '--shadow-pseudo'} {
+						@include spread-map-into-attrs(
+							$map: $shadow-map,
+							$prefix: $prefix,
+							$variant: #{$key}-#{$element},
+							$deep: true,
+							$ignore: ('state', 'breakpoint'),
+							$use-custom-props: $use-custom-props
+						);
+					}
+
+					@include wrap-with-where(
+						$selector: list-to-string($shadow-selectors),
+						$enabled: $zero-specificity
+					) {
+						@extend %#{$prefix + '__' + $element + '--shadow-pseudo'};
+					}
+				}
 			}
 
 			// states
@@ -539,13 +575,20 @@ $-state-block: null;
 
 				$selector: list-to-string($selectors);
 
+				// A pseudo-element reached through the user agent shadow tree
+				// takes only the selectors without a `:has()`, as in
+				// `spread-map-into-elements`
+				$split: split-shadow-pseudo-elements($value, $selector);
+				$attrs-map: list.nth($split, 1);
+				$shadow-map: list.nth($split, 2);
+
 				// The breakpoints of the state are emitted below, in their
 				// media queries: spread here they applied at every width.
 				// `$prefix` names `$map`, the map the state belongs to.
 				%#{$prefix + '--' + $state} {
 					@include spread-map-into-attrs(
 						$original: $original,
-						$map: $value,
+						$map: $attrs-map,
 						$prefix: $prefix,
 						$variant: #{$key}-#{$state},
 						$ignore: ('element', 'breakpoint'),
@@ -557,6 +600,32 @@ $-state-block: null;
 
 				@include wrap-with-where($selector: $selector, $enabled: $zero-specificity) {
 					@extend %#{$prefix + '--' + $state};
+				}
+
+				@if $shadow-map {
+					$shadow-selectors: selectors-without-has($selector);
+
+					@if list.length($shadow-selectors) > 0 {
+						%#{$prefix + '--' + $state + '--shadow-pseudo'} {
+							@include spread-map-into-attrs(
+								$original: $original,
+								$map: $shadow-map,
+								$prefix: $prefix,
+								$variant: #{$key}-#{$state},
+								$ignore: ('element', 'breakpoint'),
+								$deep: true,
+								$use-custom-props: $use-custom-props,
+								$owner: $map
+							);
+						}
+
+						@include wrap-with-where(
+							$selector: list-to-string($shadow-selectors),
+							$enabled: $zero-specificity
+						) {
+							@extend %#{$prefix + '--' + $state + '--shadow-pseudo'};
+						}
+					}
 				}
 
 				// map elements
@@ -934,9 +1003,12 @@ $-state-block: null;
 					}
 				}
 
-				// element pseudo
+				// element pseudo. Every selector here holds a `:has()`, so a
+				// pseudo-element reached through the user agent shadow tree is
+				// left to the class of the state (see
+				// `split-shadow-pseudo-elements`).
 				@each $pseudo, $pseudo-map in map.get($element-map, 'pseudo') {
-					@if $pseudo {
+					@if $pseudo and is-light-tree-pseudo-element($pseudo) {
 						$element-selector-pseudo: ();
 
 						@each $item in $element-selector {
@@ -1007,13 +1079,20 @@ $-state-block: null;
 // control takes order 1, the end of the row in both cases, and `z-index`
 // keeps it over the control, which a reversed row paints after it: an
 // opaque input, such as the one Chrome paints on autofill, would cover it.
+// The icon is reached through its class alone, `__icon` or `__icon-after`,
+// as `@volverjs/ui-vue` renders it: a bare `svg` or `[data-icon]` in these
+// rules put `svg` and `[data-icon]` in the invalidation set of `:has()` that
+// the whole page shares, and a `:has()` of an application on a high container
+// restyled every icon below it. A bare icon keeps the position its `_alias`
+// gives it, as every icon did before these rules came in 0.1.34.
 
 // `$control` lists the elements that hold the control and `$control-tags`
-// the tags of the control in markup without them. `$trailing` lists the
-// elements of the map that can follow the control in the wrapper, in the
-// order of the DOM, `$after` among them. A child none of the lists names
-// keeps order 0, and lands at the end of the row when it has content before,
-// several such children in the reverse order of the DOM.
+// the tags of the control in markup without them. `$icons` lists the
+// elements of the icons, none for a field whose map has no icon. `$trailing`
+// lists the elements of the map that can follow the control in the wrapper,
+// in the order of the DOM, `$after` among them. A child none of the lists
+// names keeps order 0, and lands at the end of the row when it has content
+// before, several such children in the reverse order of the DOM.
 @mixin field-row(
 	$block,
 	$before: 'input-before',
@@ -1024,7 +1103,10 @@ $-state-block: null;
 	$fixed: (),
 	$before-min-height: var(--input-min-height),
 	$control-min-width: min(10rem, 50%),
-	$zero-specificity: true
+	$zero-specificity: true,
+	// last, so the positional arguments of the calls written before it keep
+	// their meaning
+	$icons: ('icon', 'icon-after')
 ) {
 	$b: '.#{$block}';
 	$with-before: '#{$b}__wrapper:has(> #{$b}__#{$before})';
@@ -1036,9 +1118,23 @@ $-state-block: null;
 	}
 
 	$controls: ':is(#{list-to-string(list.join($controls, $control-tags, $separator: comma))})';
-	$icons: ':is(#{$b}__icon, svg, [data-icon])';
-	$icons-after: '#{$controls} ~ #{$icons}';
-	$icons-before: '#{$icons}:not(#{$controls} ~ *)';
+	$icon-elements: ();
+
+	@each $element in $icons {
+		$icon-elements: list.append($icon-elements, '#{$b}__#{$element}', $separator: comma);
+	}
+
+	// `list-to-string` walks `@for 1 through length`, which counts down on an
+	// empty list: the selectors are built only for a field that has icons
+	$icons-after: null;
+	$icons-before: null;
+
+	@if list.length($icon-elements) > 0 {
+		$icon-selector: ':is(#{list-to-string($icon-elements)})';
+		$icons-after: '#{$controls} ~ #{$icon-selector}';
+		$icons-before: '#{$icon-selector}:not(#{$controls} ~ *)';
+	}
+
 	$count: list.length($trailing);
 
 	// content on either side
@@ -1072,25 +1168,27 @@ $-state-block: null;
 		}
 	}
 
-	@include wrap-with-where(
-		$selector: '#{$with-content} > #{$icons-after}',
-		$enabled: $zero-specificity
-	) {
-		order: 1;
-		position: relative;
-		inset: auto;
-		z-index: var(--z-1);
-		margin-inline-start: calc(-1 * var(--input-icon-width) - var(--spacing-sm));
-	}
+	@if list.length($icons) > 0 {
+		@include wrap-with-where(
+			$selector: '#{$with-content} > #{$icons-after}',
+			$enabled: $zero-specificity
+		) {
+			order: 1;
+			position: relative;
+			inset: auto;
+			z-index: var(--z-1);
+			margin-inline-start: calc(-1 * var(--input-icon-width) - var(--spacing-sm));
+		}
 
-	@include wrap-with-where(
-		$selector: '#{$with-content} > #{$icons-before}',
-		$enabled: $zero-specificity
-	) {
-		position: relative;
-		inset: auto;
-		z-index: var(--z-1);
-		margin-inline-end: calc(-1 * var(--input-icon-width) - var(--spacing-sm));
+		@include wrap-with-where(
+			$selector: '#{$with-content} > #{$icons-before}',
+			$enabled: $zero-specificity
+		) {
+			position: relative;
+			inset: auto;
+			z-index: var(--z-1);
+			margin-inline-end: calc(-1 * var(--input-icon-width) - var(--spacing-sm));
+		}
 	}
 
 	// content before the control
@@ -1113,11 +1211,13 @@ $-state-block: null;
 		margin-inline-end: auto;
 	}
 
-	@include wrap-with-where(
-		$selector: '#{$with-before} > #{$icons-before}',
-		$enabled: $zero-specificity
-	) {
-		order: $count + 3;
+	@if list.length($icons) > 0 {
+		@include wrap-with-where(
+			$selector: '#{$with-before} > #{$icons-before}',
+			$enabled: $zero-specificity
+		) {
+			order: $count + 3;
+		}
 	}
 
 	@include wrap-with-where(

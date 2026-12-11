@@ -14,15 +14,30 @@ $component-selector: '.#{ $component-name}';
 	$bps: $breakpoints
 );
 
+// The trigger the tooltip sits in: a button or a link, as the documentation
+// asks, or the item of `vv-nav` or `vv-dropdown` that the `v-tooltip`
+// directive of `@volverjs/ui-vue` renders it in, since Vue puts a directive
+// on the root of a component (`VvNavItem` is an `li`, `VvDropdownAction` the
+// `div` of its item, the button or the link is a child). With any element as
+// the anchor, `*:has(> .vv-tooltip)` was evaluated on every element of the
+// page and Chrome marked them all: each change of the DOM then restyled its
+// ancestors one by one up to `<html>`. `:where()` keeps the specificity of
+// `*:has(> .vv-tooltip)`.
+$-nav-item: '.#{map.get($components-names, vv-nav)}__item';
+$-dropdown-item: '.#{map.get($components-names, vv-dropdown)}__item';
+
 @include wrap-with-where(
-	$selector: '*:has(> #{$component-selector})',
+	$selector: ':where(button, a, #{$-nav-item}, #{$-dropdown-item}):has(> #{$component-selector})',
 	$enabled: $zero-specificity-for-components
 ) {
 	position: relative;
 }
 
+// A hovered or focused parent of the tooltip, whatever the element: a parent
+// matching `:hover` and holding the tooltip as a child is what `*:has(>
+// .vv-tooltip):hover > .vv-tooltip` read, without a `:has()`.
 @include wrap-with-where(
-	$selector: '*:has(> #{$component-selector}):hover > #{$component-selector}, *:has(> #{$component-selector}):focus-visible > #{$component-selector}, *:has(> #{$component-selector}).hover > #{$component-selector}, *:has(> #{$component-selector}).focus-visible > #{$component-selector}',
+	$selector: ':hover > #{$component-selector}, :focus-visible > #{$component-selector}, .hover > #{$component-selector}, .focus-visible > #{$component-selector}',
 	$enabled: $zero-specificity-for-components
 ) {
 	@extend %vv-tooltip--visible !optional;
