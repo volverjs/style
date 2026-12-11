@@ -131,8 +131,18 @@ $vv-alert-group: (
 					flex-wrap: nowrap,
 					white-space: nowrap,
 				),
+				// Below sm the alert in front wraps, or a sentence longer than
+				// the screen is cut. The ones behind keep one line: each moves
+				// by its own height, and alerts of one height stay aligned
+				// behind the front one, however tall it grows.
 				nth-1: (
 					z-index: var(--z-notification-alert),
+					breakpoint: (
+						down-xs: (
+							flex-wrap: wrap,
+							white-space: normal,
+						),
+					),
 				),
 				not-first: (
 					[translate]: 0 calc(-100% * (var(--alert-counter, 1) - 1)),
