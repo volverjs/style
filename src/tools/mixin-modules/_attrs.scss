@@ -2,6 +2,7 @@
 @use 'sass:map';
 @use 'sass:meta';
 @use 'sass:string';
+@use '../functions' as *;
 
 // ============================================
 // CSS Attributes Mixin
@@ -94,7 +95,7 @@ $-light-tree-pseudo-elements: (before, after, marker, backdrop);
 	$pseudo: map.get($map, 'pseudo');
 
 	// Interpolated: a selector list can reach here as a Sass list
-	@if meta.type-of($pseudo) != 'map' or not string.index('#{$selectors}', ':has(') {
+	@if meta.type-of($pseudo) != 'map' or not holds-has($selectors) {
 		@return ($map, null);
 	}
 

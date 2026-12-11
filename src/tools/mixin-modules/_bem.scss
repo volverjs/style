@@ -1101,10 +1101,12 @@ $-state-block: null;
 	$control-tags: ('input'),
 	$trailing: ('input-after'),
 	$fixed: (),
-	$icons: ('icon', 'icon-after'),
 	$before-min-height: var(--input-min-height),
 	$control-min-width: min(10rem, 50%),
-	$zero-specificity: true
+	$zero-specificity: true,
+	// last, so the positional arguments of the calls written before it keep
+	// their meaning
+	$icons: ('icon', 'icon-after')
 ) {
 	$b: '.#{$block}';
 	$with-before: '#{$b}__wrapper:has(> #{$b}__#{$before})';
