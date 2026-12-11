@@ -64,6 +64,15 @@ wrapperClass: grid grid-cols-2 flex-1 sm:grid-cols-3 gap-md items-center
                     value="scale" />
                 scale
             </label>
+            <label class="vv-radio" for="zoom">
+                <input
+                    v-model="transition"
+                    id="zoom"
+                    type="radio"
+                    name="transition"
+                    value="zoom" />
+                zoom
+            </label>
             <label class="vv-radio" for="slide-inline-end">
                 <input
                     v-model="transition"
@@ -174,7 +183,7 @@ wrapperClass: grid grid-cols-2 flex-1 sm:grid-cols-3 gap-md items-center
     <button type="button" class="vv-button mr-auto" @click.stop="toggleOpen">
         Open Dialog
     </button>
-    <Transition :name="transitionName" @after-leave="toggleOpenAttribute" @before-enter="toggleOpenAttribute">
+    <Transition :name="transitionName" @after-leave="toggleOpenAttribute" @enter="toggleOpenAttribute">
         <dialog v-show="open" id="dialog" ref="dialog" class="vv-dialog" :class="size !== 'standard' && `vv-dialog--${size}`" aria-labelledby="dialog-title">
             <article class="vv-dialog__wrapper">
                 <header class="vv-dialog__header">

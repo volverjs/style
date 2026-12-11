@@ -4,6 +4,7 @@
 @use 'sass:string';
 @use 'sass:list';
 @use 'sass:math';
+@use 'sass:selector';
 
 @function color-hue($color) {
 	@return color.channel($color, 'hue', $space: hsl);
@@ -1033,6 +1034,64 @@
 			$result: $result + $glue + $e;
 		} @else if $e {
 			$result: $e;
+		}
+	}
+
+	@return $result;
+}
+
+// Whether a selector, or a list of them, holds a `:has()` pseudo-class: the
+// text `:has(` inside a quoted attribute value, `[data-note=":has("]`, is not
+// one. The walk character by character runs only when the selector holds both
+// that text and a quote.
+// @param {String|List} $selectors - Selector or selector list
+// @return {Bool}
+@function holds-has($selectors) {
+	$text: '#{$selectors}';
+
+	@if not string.index($text, ':has(') {
+		@return false;
+	}
+
+	@if not string.index($text, '"') and not string.index($text, "'") {
+		@return true;
+	}
+
+	$quote: null;
+	$i: 1;
+	$length: string.length($text);
+
+	@while $i <= $length {
+		$char: string.slice($text, $i, $i);
+
+		@if $quote {
+			@if $char == '\\' {
+				$i: $i + 1;
+			} @else if $char == $quote {
+				$quote: null;
+			}
+		} @else if $char == '"' or $char == "'" {
+			$quote: $char;
+		} @else if $char == ':' and string.slice($text, $i, $i + 4) == ':has(' {
+			@return true;
+		}
+
+		$i: $i + 1;
+	}
+
+	@return false;
+}
+
+// The selectors of a list that hold no `:has()`, as a comma separated list of
+// strings, empty when every one of them does
+// @param {String|List} $selectors - Selector list
+// @return {List} The selectors without `:has()`
+@function selectors-without-has($selectors) {
+	$result: ();
+
+	@each $item in selector.parse($selectors) {
+		@if not holds-has($item) {
+			$result: list.append($result, '#{$item}', $separator: comma);
 		}
 	}
 

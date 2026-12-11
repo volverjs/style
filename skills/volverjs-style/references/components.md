@@ -171,7 +171,9 @@ fit beside it. The input gets less only when what follows it (unit, actions, cou
 it shrinks, or with an `__input-before` takes a line of its own between that content and
 what follows it. The same holds for `vv-select`, `vv-input-file`, `vv-input-range` and the
 `__before`/`__after` of `vv-field`. In `vv-input-text` and `vv-select` a `--floating`
-label stays floated while there is an `__input-before`.
+label stays floated while there is an `__input-before`. An icon that is a direct child of the
+wrapper joins that row through its class, `__icon` or `__icon-after`, as `@volverjs/ui-vue`
+renders it: a bare `svg` or `[data-icon]` there keeps the absolute position of the icon.
 
 ## vv-textarea
 
@@ -416,8 +418,8 @@ Modifiers: `fixed` `absolute` `reverse` `stack` `full-bleed`, position `top-star
 
 The `<dialog>` block is the backdrop; the panel is the mandatory `<article>` child
 (`__wrapper`). The header holds the title text directly (no `__title`). Opened with
-`showModal()` it fades in and closes at once; the `fade-*`, `scale` and `slide-*` modifiers
-are the classes of a Vue `<Transition>`.
+`showModal()` it fades in and closes at once; the `fade-*`, `scale`, `zoom` and `slide-*`
+modifiers are the classes of a Vue `<Transition>`.
 
 ```html
 <dialog class="vv-dialog vv-dialog--small" id="confirm">
@@ -439,7 +441,7 @@ are the classes of a Vue `<Transition>`.
 
 | elements | modifiers | states |
 |---|---|---|
-| wrapper† `> article`, header† `> article > header`, close, content, footer† `> article > footer` | `small` `fullscreen` `drawer` (inline end) `drawer-start` `drawer-top` `drawer-bottom` (the bottom sheet of a phone); transitions `fade-block` `fade-inline` `scale` `slide-inline-end` `slide-inline-start` `slide-block-start` `slide-block-end` (pair each drawer with the slide from its side) | open `[open]`, close `:not([open])` |
+| wrapper† `> article`, header† `> article > header`, close, content, footer† `> article > footer` | `small` `fullscreen` `drawer` (inline end) `drawer-start` `drawer-top` `drawer-bottom` (the bottom sheet of a phone); transitions `fade-block` `fade-inline` `scale` `zoom` (a panel that covers most of the window, or `fullscreen`) `slide-inline-end` `slide-inline-start` `slide-block-start` `slide-block-end` (pair each drawer with the slide from its side) | open `[open]`, close `:not([open])` |
 
 ## vv-dropdown family
 

@@ -2,6 +2,7 @@
 @use 'sass:map';
 @use 'sass:meta';
 @use 'sass:string';
+@use '../functions' as *;
 
 // ============================================
 // CSS Attributes Mixin
@@ -61,6 +62,66 @@ $-pseudo-elements: (
 // Pseudo-elements that wrap content of the page rather than generate a box of
 // their own: an empty `content` means nothing on them, so none is added
 $-element-backed-pseudo-elements: (details-content);
+
+// Pseudo-elements Chrome matches on their originating element. Every other
+// one (`::placeholder`, `::file-selector-button`, `::-webkit-slider-thumb`)
+// is reached through the user agent shadow tree: an implicit combinator, then
+// a compound with no class, id, attribute or tag. Blink invalidates such a
+// rule on the whole subtree of what its other compounds match, and when one
+// of them holds a `:has()` it does so through the invalidation set of
+// `:has()`, which is one for the whole style sheet: every `:has()` anchor of
+// the page, in the rules of an application too, then restyles its whole
+// subtree on any change below it. See `split-shadow-pseudo-elements`.
+$-light-tree-pseudo-elements: (before, after, marker, backdrop);
+
+// Whether Chrome matches a pseudo-element on its originating element, without
+// going through the user agent shadow tree
+// @param {String} $pseudo-element - Name, without the colons
+// @return {Bool}
+@function is-light-tree-pseudo-element($pseudo-element) {
+	@return list.index($-light-tree-pseudo-elements, $pseudo-element) != null;
+}
+
+// A map of declarations split in two around its pseudo-elements reached
+// through the user agent shadow tree: the map without them, and a map that
+// holds them alone under `pseudo`, or null when there are none or when none
+// of `$selectors` holds a `:has()`. The walks emit the first one for all of
+// `$selectors` and the second one for those without a `:has()`
+// (`selectors-without-has`).
+// @param {Map} $map - Map of declarations, possibly with a `pseudo` key
+// @param {String|List} $selectors - The selectors the map is emitted for
+// @return {List} (map, map or null)
+@function split-shadow-pseudo-elements($map, $selectors) {
+	$pseudo: map.get($map, 'pseudo');
+
+	// Interpolated: a selector list can reach here as a Sass list
+	@if meta.type-of($pseudo) != 'map' or not holds-has($selectors) {
+		@return ($map, null);
+	}
+
+	$light: ();
+	$shadow: ();
+
+	@each $pseudo-element, $pseudo-map in $pseudo {
+		@if is-light-tree-pseudo-element($pseudo-element) {
+			$light: map.set($light, $pseudo-element, $pseudo-map);
+		} @else {
+			$shadow: map.set($shadow, $pseudo-element, $pseudo-map);
+		}
+	}
+
+	@if list.length($shadow) == 0 {
+		@return ($map, null);
+	}
+
+	// An empty map is an empty list to Sass, and would be spread as a
+	// declaration named `pseudo`
+	@if list.length($light) == 0 {
+		@return (map.remove($map, 'pseudo'), (pseudo: $shadow));
+	}
+
+	@return (map.set($map, 'pseudo', $light), (pseudo: $shadow));
+}
 
 // Transform a map into a list of CSS attributes
 // @param {Map} $original - Original map for reference

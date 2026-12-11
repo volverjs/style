@@ -41,6 +41,7 @@
     "build": "node ./scripts/build.js && node ./scripts/generateDesignTokens.js",
     "design-tokens": "node ./scripts/generateDesignTokens.js",
     "check:colors": "node ./scripts/checkColors.js",
+    "check:has": "node ./scripts/checkHas.js",
     "styleguide": "vite-ssg build",
     "preview": "vite preview",
     "lint": "eslint .",
