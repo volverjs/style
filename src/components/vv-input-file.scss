@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-input-file, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-input-file);
 $component-map: $vv-input-file;
@@ -28,4 +29,5 @@ $component-map: $vv-input-file;
 	$zero-specificity: $zero-specificity-for-components
 );
 
+}
 }

@@ -2,6 +2,7 @@
 @use '../context' as *;
 @use '../tools/mixin-modules/states';
 
+@if component-enabled(vv-calendar, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-calendar);
 $component-map: $vv-calendar;
@@ -47,4 +48,5 @@ $-chosen-fill: map.get($component-map, 'element', 'day', 'state', 'pressed', 'ba
 		inset 0 0 0 var(--spacing-3) var(--color-surface);
 }
 
+}
 }

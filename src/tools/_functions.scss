@@ -6,6 +6,13 @@
 @use 'sass:math';
 @use 'sass:selector';
 
+// Whether a component is built: false when the configuration lists it in
+// $components-exclude. Every component file, and every dark theme one, wraps
+// its whole output in it.
+@function component-enabled($name, $exclude) {
+	@return not list.index($exclude, $name);
+}
+
 @function color-hue($color) {
 	@return color.channel($color, 'hue', $space: hsl);
 }

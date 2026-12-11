@@ -85,6 +85,19 @@ context.$components-names: map.deep-merge(
 // and its custom properties: --btn-background
 ```
 
+### Leaving Components Out
+`@volverjs/style/scss` emits every component. To leave out the ones an application never renders, list them in `$components-exclude`, by their key in `$components-names`: none of their rules, custom properties or placeholders is emitted, in the dark theme either, and neither are the rules another component writes for them, such as the avatar tile of `vv-select`.
+
+```scss
+@use '@volverjs/style/scss/context' with (
+  $components-exclude: (vv-bubble, vv-bubble-group, vv-calendar)
+);
+@use '@volverjs/style/scss';
+@use '@volverjs/style/scss/themes/dark';
+```
+
+A name that is not a component stops the build with an error, whether the list is set with `with()` or assigned as `context.$components-exclude` before `@use '@volverjs/style/scss'`. The list is empty by default, so a build that sets nothing emits what it did before. [Preflight](/style/get-started/preflight) dresses bare tags through the placeholders of `vv-button`, `vv-checkbox`, `vv-checkbox-group`, `vv-radio`, `vv-radio-group`, `vv-input-text`, `vv-textarea`, `vv-select`, `vv-progress`, `vv-table` and `vv-text`: leaving one of those out leaves its bare tags undressed, without an error.
+
 ### CSS Layers
 
 CSS `@layer` is a modern CSS feature that allows you to define the order of cascade for your styles. This is useful to avoid specificity conflicts and to make your styles more predictable.

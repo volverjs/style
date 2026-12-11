@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-input-range, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-input-range);
 $component-map: $vv-input-range;
@@ -36,4 +37,5 @@ $component-map: $vv-input-range;
 	$zero-specificity: $zero-specificity-for-components
 );
 
+}
 }
