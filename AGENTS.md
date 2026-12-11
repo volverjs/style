@@ -190,9 +190,12 @@ outputs: that is what tells you which rules moved.
   wide instead of 46.7px. Give such a child its element class, or wrap the block in
   `.preflight-revert`. A new component that owns bare children should document that.
 - **Without zero specificity, the order of the states in a map stops deciding.** With
-  `$zero-specificity-for-components` on, the default, every component rule sits in `:where()`
-  and the later one wins, so a map lists `checked` after `hover` and `active` to keep a choice
-  over a passing state. Compiled with it off, which an application may choose, the selectors
+  `$zero-specificity-for-components` on, the default, every rule the generator emits from a
+  component map sits whole in `:where()` and the later one wins, so a map lists `checked` after
+  `hover` and `active` to keep a choice over a passing state. A rule a component writes by hand
+  keeps the weight of what it leaves outside `:where()`: `.vv-button-group--block
+  :where(.vv-button)` weighs (0,1,0) with the option on, and order alone does not override it.
+  Compiled with the option off, which an application may choose, the selectors
   keep their weight, and the shared suffix of `hover` and `active` adds two pseudo-classes:
   `.vv-checkbox--switch > input[type=checkbox]:not([disabled]):hover`, (0,4,1), outranked
   `:checked`, (0,3,1), so a switch that was on took the track of a switch that is off under the
