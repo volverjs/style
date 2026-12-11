@@ -5,6 +5,7 @@
 @use '../context' as *;
 @use '../tools/mixin-modules/states';
 
+@if component-enabled(vv-select, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-select);
 $component-map: $vv-select;
@@ -145,14 +146,18 @@ $-hovered-value: '.#{$component-name}__input > #{$-value} > #{$-value}-descripti
 }
 
 // An icon on the tile of the value or of a badge, as on the tile of an
-// option of `vv-dropdown-option`, see there
-@include wrap-with-where(
-	$selector: ':is(#{$-value}-media, .#{$component-name}__badge-media) > .#{map.get($components-names, vv-avatar)} > :where(svg, [data-icon])',
-	$enabled: $zero-specificity-for-components
-) {
-	font-size: 1.4em;
-	inline-size: 1em;
-	block-size: 1em;
+// option of `vv-dropdown-option`, see there. The rules of the tile go with
+// `vv-avatar` when it is left out of the build, and those of a modifier of the
+// badge with `vv-badge`.
+@if component-enabled(vv-avatar, $components-exclude) {
+	@include wrap-with-where(
+		$selector: ':is(#{$-value}-media, .#{$component-name}__badge-media) > .#{map.get($components-names, vv-avatar)} > :where(svg, [data-icon])',
+		$enabled: $zero-specificity-for-components
+	) {
+		font-size: 1.4em;
+		inline-size: 1em;
+		block-size: 1em;
+	}
 }
 
 // The tile of a badge sits 2px from the top, the bottom and the start of
@@ -197,7 +202,7 @@ $-badge-radii: (map.get($vv-badge, 'border-radius'),);
 $-badge-radius-parents: ('',);
 
 @each $modifier, $modifier-map in map.get($vv-badge, 'modifier') {
-	@if meta.type-of($modifier-map) == 'map' and map.get($modifier-map, 'border-radius') {
+	@if meta.type-of($modifier-map) == 'map' and map.get($modifier-map, 'border-radius') and component-enabled(vv-badge, $components-exclude) {
 		$-badge-radii: list.append($-badge-radii, map.get($modifier-map, 'border-radius'));
 		$-badge-radius-parents: list.append(
 			$-badge-radius-parents,
@@ -220,15 +225,17 @@ $-badge-radius-parents: ('',);
 
 	$tile-radius: calc(#{$radius} - #{$-badge-gap});
 
-	@include wrap-with-where(
-		$selector: '#{list.nth($-badge-radius-parents, $i)}#{$-badge-media} > .#{$-avatar-name}',
-		$enabled: $zero-specificity-for-components
-	) {
-		@if $use-custom-props-for-components {
-			--#{$-avatar-name}-border-radius: #{$tile-radius};
-			--#{$-avatar-name}-element-image-border-radius: #{$tile-radius};
-		} @else {
-			--rounded: #{$tile-radius};
+	@if component-enabled(vv-avatar, $components-exclude) {
+		@include wrap-with-where(
+			$selector: '#{list.nth($-badge-radius-parents, $i)}#{$-badge-media} > .#{$-avatar-name}',
+			$enabled: $zero-specificity-for-components
+		) {
+			@if $use-custom-props-for-components {
+				--#{$-avatar-name}-border-radius: #{$tile-radius};
+				--#{$-avatar-name}-element-image-border-radius: #{$tile-radius};
+			} @else {
+				--rounded: #{$tile-radius};
+			}
 		}
 	}
 }
@@ -251,7 +258,7 @@ $-badge-radius-parents: ('',);
 // description is, so a select in the content of a slot keeps its own.
 $-tile-surface: map.get($vv-avatar, 'modifier', 'surface', 'background-color');
 
-@if map.get($input, 'background-color-focus') == $-tile-surface {
+@if map.get($input, 'background-color-focus') == $-tile-surface and component-enabled(vv-avatar, $components-exclude) {
 	// The disabled field and the states of the wrapper with every selector the
 	// generator gives them, the classes that freeze a state included. Each
 	// entry is a compound selector, so a list of them in `:is()` keeps the
@@ -278,7 +285,7 @@ $-tile-surface: map.get($vv-avatar, 'modifier', 'surface', 'background-color');
 	$-unfilled-badges: ();
 
 	@each $modifier, $modifier-map in map.get($vv-badge, 'modifier') {
-		@if meta.type-of($modifier-map) == 'map' and map.get($modifier-map, 'background-color') == transparent {
+		@if meta.type-of($modifier-map) == 'map' and map.get($modifier-map, 'background-color') == transparent and component-enabled(vv-badge, $components-exclude) {
 			$-unfilled-badges: list.append($-unfilled-badges, '.#{$-badge-name}--#{$modifier}', $separator: comma);
 		}
 	}
@@ -317,4 +324,5 @@ $-tile-surface: map.get($vv-avatar, 'modifier', 'surface', 'background-color');
 	}
 }
 
+}
 }

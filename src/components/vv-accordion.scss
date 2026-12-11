@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-accordion, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-accordion);
 $component-map: $vv-accordion;
@@ -13,4 +14,5 @@ $component-map: $vv-accordion;
 	$bps: $breakpoints
 );
 
+}
 }

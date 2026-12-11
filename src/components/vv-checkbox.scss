@@ -4,6 +4,7 @@
 @use '../context' as *;
 @use '../tools/mixin-modules/states';
 
+@if component-enabled(vv-checkbox, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-checkbox);
 $component-map: $vv-checkbox;
@@ -75,4 +76,5 @@ $-on-track: ();
 	}
 }
 
+}
 }

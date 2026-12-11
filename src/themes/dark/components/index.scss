@@ -1,3 +1,4 @@
+@use '../context' as *;
 @use 'vv-alert';
 @use 'vv-avatar';
 @use 'vv-badge';
@@ -8,3 +9,4 @@
 @use 'vv-nav';
 @use 'vv-radio';
 @use 'vv-select';
+@include assert-components-exclude($components-exclude, $components-names);

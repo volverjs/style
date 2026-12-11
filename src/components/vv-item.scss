@@ -1,6 +1,7 @@
 @use 'sass:map';
 @use '../context' as *;
 
+@if component-enabled(vv-item, $components-exclude) {
 @include layer(components, $use-css-layers, $layer-prefix) {
 $component-name: map.get($components-names, vv-item);
 $component-map: $vv-item;
@@ -36,4 +37,5 @@ $component-selector: '.#{ $component-name}';
 	background-color: transparent;
 }
 
+}
 }
