@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use 'sass:map';
 @use '../context' as *;
 
@@ -23,12 +24,18 @@ $component-selector: '.#{ $component-name}';
 // the anchor, `*:has(> .vv-tooltip)` was evaluated on every element of the
 // page and Chrome marked them all: each change of the DOM then restyled its
 // ancestors one by one up to `<html>`. `:where()` keeps the specificity of
-// `*:has(> .vv-tooltip)`.
-$-nav-item: '.#{map.get($components-names, vv-nav)}__item';
-$-dropdown-item: '.#{map.get($components-names, vv-dropdown)}__item';
+// `*:has(> .vv-tooltip)`. The item of a component left out of the build is
+// not named.
+$-triggers: (button, a);
+
+@each $-host in (vv-nav, vv-dropdown) {
+	@if component-enabled($-host, $components-exclude) {
+		$-triggers: list.append($-triggers, '.#{map.get($components-names, $-host)}__item', $separator: comma);
+	}
+}
 
 @include wrap-with-where(
-	$selector: ':where(button, a, #{$-nav-item}, #{$-dropdown-item}):has(> #{$component-selector})',
+	$selector: ':where(#{$-triggers}):has(> #{$component-selector})',
 	$enabled: $zero-specificity-for-components
 ) {
 	position: relative;

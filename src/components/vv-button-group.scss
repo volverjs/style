@@ -17,8 +17,11 @@ $button-component-selector: '.' + $button-component-name;
 	$bps: $breakpoints
 );
 
+// The rules below reach the buttons of the group, and go with `vv-button`
+// when it is left out of the build
+
 // if has block modifier
-@if map.get($component-map, 'modifier', 'block') {
+@if map.get($component-map, 'modifier', 'block') and component-enabled(vv-button, $components-exclude) {
 	#{$component-selector + '--block'} {
 		#{$button-component-selector} {
 			&:not([disabled], [tabindex='-1']) {
@@ -42,7 +45,7 @@ $button-component-selector: '.' + $button-component-name;
 }
 
 // if has compact modifier
-@if map.get($component-map, 'modifier', 'compact') {
+@if map.get($component-map, 'modifier', 'compact') and component-enabled(vv-button, $components-exclude) {
 	#{$component-selector + '--compact'} {
 		// if has vertical modifier
 		@if map.get($component-map, 'modifier', 'vertical') {

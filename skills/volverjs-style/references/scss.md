@@ -68,7 +68,7 @@ compile error, because the comma separates configuration entries.
 | `$vv-button` `$vv-card` … one per component | maps | see "Extending a component" |
 | `$components-prefix` | `vv` | class prefix for every component |
 | `$components-names` | map | rename a component, classes and `--vv-*` properties alike, except in `.preflight`, which extends and leaves out the default `vv-` names: a renamed component loses what preflight gives its bare tags, and one renamed outside the prefix is dressed by it |
-| `$components-exclude` | `()` | components left out of the build, by their key in `$components-names` (`(vv-bubble, vv-calendar)`): no rules, custom properties or placeholders, dark theme included. An unknown name is a build error, set with `with()` or assigned before `@use 'scss'`. Leaving out a component preflight extends (button, checkbox and radio with their groups, the fields, select, progress, table, text) undresses its bare tags silently |
+| `$components-exclude` | `()` | components left out of the build, by their key in `$components-names` (`(vv-bubble, vv-calendar)`): no rules, custom properties or placeholders, dark theme included, nor the rules another component writes for them (the avatar tile of `vv-select`). An unknown name is a build error, set with `with()` or assigned before `@use 'scss'`. Leaving out a component preflight extends (button, checkbox and radio with their groups, the fields, select, progress, table, text) undresses its bare tags silently |
 | `$preflight` | `true` | emit the opinionated base styles |
 | `$use-custom-props-for-components` | `true` | expose `--vv-{block}-*` properties (turn off for a smaller CSS) |
 | `$use-color-mix` | `true` | relative color syntax for shades; `false` falls back to HSL channel variables |

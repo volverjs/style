@@ -33,20 +33,23 @@ $dropdown-component-name: map.get($components-names, vv-dropdown);
 // its font size, so the `1em` an icon component writes on the `<svg>` and
 // the `1lh` of an icon in a `vv-badge` give the same box whichever rule
 // comes last. An avatar outside the media keeps its icon as it is.
-@include wrap-with-where(
-	$selector: '#{$component-selector}__media > .#{map.get($components-names, vv-avatar)} > :where(svg, [data-icon])',
-	$enabled: $zero-specificity-for-components
-) {
-	font-size: 1.4em;
-	inline-size: 1em;
-	block-size: 1em;
+@if component-enabled(vv-avatar, $components-exclude) {
+	@include wrap-with-where(
+		$selector: '#{$component-selector}__media > .#{map.get($components-names, vv-avatar)} > :where(svg, [data-icon])',
+		$enabled: $zero-specificity-for-components
+	) {
+		font-size: 1.4em;
+		inline-size: 1em;
+		block-size: 1em;
+	}
 }
 
 // The options under a modifier of the dropdown around them, `quiet`: the
 // `_option` map of that modifier in `$vv-dropdown`, emitted here so that it
-// comes after the rules of the option above (see the map).
+// comes after the rules of the option above (see the map). They go with
+// `vv-dropdown` when it is left out of the build.
 @each $modifier, $modifier-map in map.get($vv-dropdown, 'modifier') {
-	@if meta.type-of($modifier-map) == 'map' and map.get($modifier-map, '_option') {
+	@if meta.type-of($modifier-map) == 'map' and map.get($modifier-map, '_option') and component-enabled(vv-dropdown, $components-exclude) {
 		$option-map: map.get($modifier-map, '_option');
 		$context: '.#{$dropdown-component-name}--#{$modifier}';
 

@@ -86,7 +86,7 @@ context.$components-names: map.deep-merge(
 ```
 
 ### Leaving Components Out
-`@volverjs/style/scss` emits every component. To leave out the ones an application never renders, list them in `$components-exclude`, by their key in `$components-names`: none of their rules, custom properties or placeholders is emitted, in the dark theme either.
+`@volverjs/style/scss` emits every component. To leave out the ones an application never renders, list them in `$components-exclude`, by their key in `$components-names`: none of their rules, custom properties or placeholders is emitted, in the dark theme either, and neither are the rules another component writes for them, such as the avatar tile of `vv-select`.
 
 ```scss
 @use '@volverjs/style/scss/context' with (
