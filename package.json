@@ -99,7 +99,7 @@
     "vite-plugin-handlebars": "^2.0.3",
     "vite-plugin-markdown": "3.0.0-2",
     "vite-plugin-pages": "^0.33.3",
-    "vite-plugin-stylelint": "^6.4.0",
+    "vite-plugin-stylelint": "^7.0.0",
     "vite-plugin-vue-layouts": "^0.11.0",
     "vite-ssg": "^29.1.0",
     "vite-ssg-sitemap": "^0.11.1",
