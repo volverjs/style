@@ -1104,3 +1104,28 @@
 
 	@return $result;
 }
+
+// The parent of the element has a child that matches one of `$selectors`,
+// read on the element: it is that child, follows one, or has one after it.
+// `.row > .x` with it is `.row:has(> .before) > .x`, with the `:has()` on the
+// element the rule styles. A `:has()` before the subject puts the features of
+// the subject in the invalidation set of `:has()` that the whole page shares,
+// and a `:has()` of an application on a high container then restyles every
+// element below it that carries one of them (AGENTS.md). One on the subject
+// reaches the element alone. It weighs what `:has(> .before)` weighed, the
+// most specific of `$selectors`.
+// @param {String|List} $selectors - Selectors of the child
+// @return {String} An `:is()` to compound onto the element
+@function parent-has-child($selectors) {
+	$self: ();
+	$before: ();
+	$after: ();
+
+	@each $item in $selectors {
+		$self: list.append($self, $item, $separator: comma);
+		$before: list.append($before, '#{$item} ~ *', $separator: comma);
+		$after: list.append($after, '~ #{$item}', $separator: comma);
+	}
+
+	@return ':is(#{list-to-string($self)}, #{list-to-string($before)}, :has(#{list-to-string($after)}))';
+}

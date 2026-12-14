@@ -9,9 +9,10 @@
 @use 'states' as *;
 
 // The suffixes the base map of the component being emitted gives its own
-// block, from its `_states` key, and that block: see `$-state-overrides` in
-// `_bem.scss`
+// block, from its `_states` key, those its elements read on themselves, and
+// that block: see `$-state-overrides` in `_bem.scss`
 $-state-overrides: ();
+$-state-element-overrides: ();
 $-state-block: null;
 
 // ============================================
@@ -104,8 +105,10 @@ $-state-block: null;
 
 		// The suffixes the base map gives its own block, as in the light walk
 		$outer-state-overrides: $-state-overrides;
+		$outer-state-element-overrides: $-state-element-overrides;
 		$outer-state-block: $-state-block;
 		$-state-overrides: state-overrides($base-map, $selector) !global;
+		$-state-element-overrides: state-element-overrides($base-map, $selector) !global;
 		$-state-block: $selector !global;
 
 		// Block styles (base attributes, ignoring nested structures)
@@ -172,6 +175,7 @@ $-state-block: null;
 		}
 
 		$-state-overrides: $outer-state-overrides !global;
+		$-state-element-overrides: $outer-state-element-overrides !global;
 		$-state-block: $outer-state-block !global;
 	}
 }
@@ -327,10 +331,35 @@ $-state-block: null;
 // `.block__element` alone and missed the plain markup the alias is there for.
 // Under a parent (a modifier, a state) the element and its alias are nested
 // under every selector of the parent, like the light walk does.
-@mixin _theme-spread-elements($map, $prefix, $block, $parent-selector: null, $base-map: (), $bps: (xxs: 0), $zero-specificity: true) {
+// Under a state whose `_states` gives elements a suffix of their own, those
+// elements take the classes of the state, `$state-classes`, and the selector
+// the state compounds onto, `$state-base`, with their suffix, as in
+// `spread-map-into-elements`.
+@mixin _theme-spread-elements(
+	$map,
+	$prefix,
+	$block,
+	$parent-selector: null,
+	$base-map: (),
+	$bps: (xxs: 0),
+	$zero-specificity: true,
+	$state-classes: null,
+	$state-base: null,
+	$state-suffixes: ()
+) {
 	@each $el-name, $el-value in $map {
 		$el-selector: '#{$block}__#{$el-name}';
 		$alias: map.get($el-value, '_alias') or map.get($base-map, 'element', $el-name, '_alias');
+		$own-suffixes: map.get($state-suffixes, $el-name);
+		$parent: $parent-selector;
+
+		@if $own-suffixes {
+			$parent: $state-classes;
+
+			@if map.has-key($el-value, 'state') {
+				@error '`#{$el-name}` reads a state of `#{$block}` through its own suffix in `_states`, and a state of `#{$el-name}` under it would follow that suffix: style it outside that state';
+			}
+		}
 
 		// `&` in an alias stands for the block, as in the light walk
 		@if $alias {
@@ -340,11 +369,19 @@ $-state-block: null;
 		$selectors: $el-selector;
 		$alias-selectors: null;
 
-		@if $parent-selector {
-			$selectors: -theme-nest($parent-selector, $el-selector);
+		@if $parent {
+			$selectors: -theme-nest($parent, $el-selector);
 
 			@if $alias {
-				$alias-selectors: -theme-nest($parent-selector, $alias);
+				$alias-selectors: -theme-nest($parent, $alias);
+			}
+
+			@each $suffix in $own-suffixes or () {
+				$selectors: list.join($selectors, -theme-suffix(-theme-nest($state-base, $el-selector), $suffix), $separator: comma);
+
+				@if $alias {
+					$alias-selectors: list.join($alias-selectors, -theme-suffix(-theme-nest($state-base, $alias), $suffix), $separator: comma);
+				}
 			}
 		} @else if $alias {
 			$alias-selectors: '#{$block} #{$alias}';
@@ -439,11 +476,14 @@ $-state-block: null;
 			// the `:has()` of its parent in these classes too
 			@include _theme-rule($state-value, $state-selectors, $prefix, $zero-specificity);
 
-			// The suffixes the base map gives a state of its own block
+			// The suffixes the base map gives a state of its own block, and
+			// those of the elements that read it on themselves
 			$overrides: ();
+			$element-suffixes: ();
 
 			@if $-state-block and '#{$block}' == '#{$-state-block}' {
 				$overrides: $-state-overrides;
+				$element-suffixes: map.get($-state-element-overrides, $state-name) or ();
 			}
 
 			// The selectors the state reads from the DOM, from the table the
@@ -475,7 +515,10 @@ $-state-block: null;
 					$parent-selector: list.join($state-selectors, $suffix-selectors, $separator: comma),
 					$base-map: $base-map,
 					$bps: $bps,
-					$zero-specificity: $zero-specificity
+					$zero-specificity: $zero-specificity,
+					$state-classes: $state-selectors,
+					$state-base: $base,
+					$state-suffixes: $element-suffixes
 				);
 			}
 		}

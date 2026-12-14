@@ -8,26 +8,24 @@
 // compound (`.c`), and when an element matched as an anchor changes below,
 // Blink restyles the elements of its subtree that carry any feature in the
 // set. An application that writes such a `:has()` on a high container then
-// pays for every feature the library put there. For each rule this script
-// approximates the feature Blink keeps, one per compound, an id before a
-// class, a class before an attribute, an attribute before a tag, an `:is()`
-// or a `:where()` adding those of all its arguments (`NarrowTo*` in
-// `rule_invalidation_data_visitor.h`), for the shapes of selector the
-// library emits rather than every shape CSS allows, and fails on:
+// pays for every feature the library put there: with the fields of 0.1.38 a
+// page of 56 fields and 100 checkboxes restyled 671 elements at each change,
+// 11 without them. The library keeps that set empty, and this script fails
+// on:
+// - a `:has()` in a compound that is not the subject, `.a:has(.b) .c`, or
+//   `.a:has(.b)::placeholder`, where a pseudo-element reached through the
+//   user agent shadow tree is a compound of its own: read the condition on
+//   the element the rule styles (`parent-has-child()` in
+//   `src/tools/_functions.scss`, the map form of `_states`);
 // - a `:has()` whose own compound holds no feature, like `*:has(> .x)`:
 //   Chrome evaluates it on every element and marks them all, and a change
-//   anywhere then restyles every ancestor up to `<html>`;
-// - a non-subject `:has()` in a rule that ends in a pseudo-element reached
-//   through the user agent shadow tree (`::placeholder`): that compound has
-//   no feature and turns the shared set into a whole subtree one;
-// - a non-subject `:has()` whose rightmost compound has no feature, or one
-//   that most elements of a page carry: an attribute like `type`, `role`,
-//   `data-*`, `aria-*`, a tag like `button`, `svg`, `div`.
-// The tags of form controls (`input`, `select`, `textarea`, `label`,
-// `legend`) pass: the fields reach their control through them in markup
-// without its element, and a page holds far fewer of them than buttons and
-// icons. What they cost under a high anchor has not been measured.
-// The measurements behind it are in the changelog of 0.1.38.
+//   anywhere then restyles every ancestor up to `<html>`. For the feature of
+//   a compound this script approximates the one Blink keeps, an id before a
+//   class, a class before an attribute, an attribute before a tag, an `:is()`
+//   or a `:where()` adding those of all its arguments (`NarrowTo*` in
+//   `rule_invalidation_data_visitor.h`), for the shapes of selector the
+//   library emits rather than every shape CSS allows.
+// The measurements behind it are in the changelog of 0.1.38 and 0.1.40.
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
@@ -42,83 +40,6 @@ const LIGHT_TREE_PSEUDO_ELEMENTS = new Set([
 	'after',
 	'marker',
 	'backdrop',
-])
-
-const COMMON_ATTRIBUTES = new Set([
-	'type',
-	'role',
-	'href',
-	'src',
-	'alt',
-	'title',
-	'name',
-	'id',
-	'class',
-	'style',
-	'tabindex',
-	'lang',
-	'dir',
-	'hidden',
-	'width',
-	'height',
-	'fill',
-	'viewbox',
-	'xmlns',
-])
-const COMMON_ATTRIBUTE_PREFIXES = ['data-', 'aria-']
-const COMMON_TAGS = new Set([
-	'a',
-	'abbr',
-	'article',
-	'aside',
-	'b',
-	'blockquote',
-	'br',
-	'button',
-	'circle',
-	'code',
-	'div',
-	'em',
-	'figure',
-	'footer',
-	'g',
-	'h1',
-	'h2',
-	'h3',
-	'h4',
-	'h5',
-	'h6',
-	'header',
-	'hr',
-	'i',
-	'img',
-	'kbd',
-	'li',
-	'main',
-	'mark',
-	'nav',
-	'ol',
-	'p',
-	'path',
-	'picture',
-	'pre',
-	'rect',
-	'section',
-	'small',
-	'span',
-	'strong',
-	'sub',
-	'sup',
-	'svg',
-	'table',
-	'tbody',
-	'td',
-	'th',
-	'thead',
-	'time',
-	'tr',
-	'ul',
-	'use',
 ])
 
 // #region selector scanning
@@ -292,17 +213,6 @@ const featuresOf = (compound) => {
 	return []
 }
 
-const isCommon = (feature) => {
-	if (feature.startsWith('[')) {
-		const name = feature.slice(1, -1)
-		return (
-			COMMON_ATTRIBUTES.has(name) ||
-			COMMON_ATTRIBUTE_PREFIXES.some((prefix) => name.startsWith(prefix))
-		)
-	}
-	return COMMON_TAGS.has(feature)
-}
-
 // The compound that holds a `:has()`, with the `:has()` and what sits inside
 // `:not()` removed, and the `:where()`/`:is()` that wraps it opened: the
 // anchor of `:where(label:has(input))` is `label`
@@ -380,40 +290,31 @@ for (const file of files) {
 				}
 			}
 
-			// a non-subject `:has()`: what it adds to the shared set. A
-			// pseudo-element of the shadow tree is a compound of its own, after
-			// an implicit combinator, so a `:has()` in the compound it follows
-			// (`.a:has(.b)::placeholder`) is not the subject either.
+			// A pseudo-element of the shadow tree is a compound of its own,
+			// after an implicit combinator, so a `:has()` in the compound it
+			// follows (`.a:has(.b)::placeholder`) is not the subject either: that
+			// compound has no feature and makes the shared set whole subtree.
 			const subject = compounds.at(-1)
 			const pseudoElement = simplesOf(subject).find(
 				(simple) => simple.kind === 'pseudo-element',
 			)
-			const shadow =
+			if (
 				pseudoElement &&
-				!LIGHT_TREE_PSEUDO_ELEMENTS.has(pseudoElement.name)
-			const nonSubject = compounds
-				.slice(0, -1)
-				.some((compound) => compound.includes(':has('))
-			if (shadow && (nonSubject || subject.includes(':has('))) {
+				!LIGHT_TREE_PSEUDO_ELEMENTS.has(pseudoElement.name) &&
+				subject.includes(':has(')
+			) {
 				failures.push(
-					`a non-subject :has() before ::${pseudoElement.name}, which turns the shared :has() invalidation set whole subtree: ${where}`,
+					`a :has() before ::${pseudoElement.name}, which turns the shared :has() invalidation set whole subtree: ${where}`,
 				)
 				continue
 			}
-			if (!nonSubject) {
-				continue
-			}
-			const features = featuresOf(subject)
-			if (!features.length) {
+			if (
+				compounds
+					.slice(0, -1)
+					.some((compound) => compound.includes(':has('))
+			) {
 				failures.push(
-					`a non-subject :has() whose subject has no feature, a whole subtree invalidation: ${where}`,
-				)
-				continue
-			}
-			const common = features.filter(isCommon)
-			if (common.length) {
-				failures.push(
-					`a non-subject :has() that adds ${common.join(', ')} to the shared :has() invalidation set: ${where}`,
+					`a non-subject :has(), which puts its subject in the :has() invalidation set the whole page shares: ${where}`,
 				)
 			}
 		}
@@ -427,5 +328,5 @@ if (failures.length) {
 	process.exit(1)
 }
 console.log(
-	`:has() checks passed: ${rules} rules with :has() in ${files.length} files of ${DIST}/, every anchor carries a feature, no non-subject :has() before a pseudo-element of the shadow tree or adding a common attribute or tag to the shared invalidation set.`,
+	`:has() checks passed: ${rules} rules with :has() in ${files.length} files of ${DIST}/, every :has() on the subject of its selector and on a compound that carries a feature.`,
 )

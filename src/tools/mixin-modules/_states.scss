@@ -123,32 +123,92 @@ $state-suffixes: (
 // the shared `:not(:has(*:placeholder-shown))` also reads an input in a slot.
 // A state with several suffixes takes a list, as in the table: a string with a
 // comma would be one suffix glued to the block by its first selector only.
+// A state can also take a map, with the suffix of the block under `'&'` and
+// one for each element of the state that reads it on itself: see
+// `state-element-overrides`.
 // @param {Map} $map - Component map
 // @param {String} $block - Block selector, with its dot
 // @return {Map} State name to a list of suffixes
 @function state-overrides($map, $block) {
 	$overrides: ();
-	$states: map.get($map, '_states');
 
-	// `()` is how an empty map is written, and Sass types it as an empty list
-	@if $states != null and $states != () and meta.type-of($states) != 'map' {
-		@error '`_states` of #{$block} is a map from a state to its suffixes, not #{meta.inspect($states)}';
+	@each $state, $suffixes in -states-of($map, $block) {
+		@if meta.type-of($suffixes) == 'map' {
+			$suffixes: map.get($suffixes, '&');
+		}
+
+		// `null` leaves the state to the shared suffix
+		@if $suffixes {
+			$overrides: map.set($overrides, $state, -resolve-suffixes($suffixes, $block));
+		}
 	}
 
-	@if $states {
-		@each $state, $suffixes in $states {
-			// `null` leaves the state to the shared suffix
-			@if $suffixes {
-				$resolved: ();
+	@return $overrides;
+}
 
-				@each $suffix in $suffixes {
-					$resolved: list.append($resolved, resolve-block($suffix, $block), $separator: comma);
+// The suffixes the elements of a state of the block read on themselves, from
+// the map form of a state in `_states`. `.field:not(:has(:placeholder-shown))
+// .field__label` puts the label in the invalidation set of `:has()` that the
+// whole page shares, and a `:has()` of an application on a high container then
+// restyles every label below it (AGENTS.md). With `label: ':not(:has(~
+// :where(&__wrapper) > :placeholder-shown))'` the label of the state reads the
+// placeholder after it instead, `.field .field__label:not(:has(...))`, a
+// `:has()` on the element the rule styles: a suffix of an element holds for
+// the structure of the map, here a label before the wrapper, and gives the
+// element the specificity the suffix of the block gave it. An element without
+// one keeps the suffix of the block before it.
+// @param {Map} $map - Component map
+// @param {String} $block - Block selector, with its dot
+// @return {Map} State name to a map from an element to a list of suffixes
+@function state-element-overrides($map, $block) {
+	$overrides: ();
+
+	@each $state, $suffixes in -states-of($map, $block) {
+		@if meta.type-of($suffixes) == 'map' {
+			$elements: ();
+
+			@each $element, $element-suffixes in $suffixes {
+				@if $element != '&' and $element-suffixes {
+					@if not map.has-key($map, 'element', $element) {
+						@error '`_states` of #{$block} gives `#{$state}` a suffix for `#{$element}`, which is not an element of the map';
+					}
+
+					$elements: map.set($elements, $element, -resolve-suffixes($element-suffixes, $block));
 				}
+			}
 
-				$overrides: map.set($overrides, $state, $resolved);
+			@if list.length($elements) > 0 {
+				$overrides: map.set($overrides, $state, $elements);
 			}
 		}
 	}
 
 	@return $overrides;
+}
+
+// The `_states` key of a map, refused when it is not a map
+@function -states-of($map, $block) {
+	$states: map.get($map, '_states');
+
+	// `()` is how an empty map is written, and Sass types it as an empty list
+	@if not $states or $states == () {
+		@return ();
+	}
+
+	@if meta.type-of($states) != 'map' {
+		@error '`_states` of #{$block} is a map from a state to its suffixes, not #{meta.inspect($states)}';
+	}
+
+	@return $states;
+}
+
+// A suffix or a list of them, with `&` resolved to the block
+@function -resolve-suffixes($suffixes, $block) {
+	$resolved: ();
+
+	@each $suffix in $suffixes {
+		$resolved: list.append($resolved, resolve-block($suffix, $block), $separator: comma);
+	}
+
+	@return $resolved;
 }

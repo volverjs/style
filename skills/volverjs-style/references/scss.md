@@ -102,7 +102,10 @@ sub-maps generate BEM selectors; `modifier` can nest `element` and `state`; `pse
 targets pseudo-elements; `_alias` lets a plain child tag stand in for an element class,
 as a descendant of the block, with `&` for the block (`:where(&__wrapper, &__inner) > input`).
 `_states` at the root redefines the selector of a state of that block (not of its elements),
-with `&` too.
+with `&` too. A state given as a map takes the block's selector under `'&'` and one for each
+element of the state that reads it on itself (`label: ':not(:has(~ &__wrapper >
+:placeholder-shown))'`), so no `:has()` comes before the element; such an element cannot have
+states of its own under that state.
 Deep-merge into the map before the library is emitted:
 
 ```scss
@@ -231,7 +234,8 @@ example).
 | `container-breakpoint-up` / `cq-up` | `($name, $cqs: $container-breakpoints)` | `@container (min-width: …)`; an unknown step or a step of 0 is a compile error |
 | `wrap-with-where` | `($selector, $enabled: true)` | `:where()` wrapper |
 | `layer` | `($name, $enabled, $prefix)` | emit inside a cascade layer when enabled |
-| `spread-map-into-control-states` | `($map, $block, $control: 'input', $states: ('disabled', 'readonly'), $except-modifiers: (), $zero-specificity: true)` | for a wrapper field component: re-applies its `state` rules on the control's attribute through `:has()`, so `<input disabled>` styles the whole block |
+| `spread-map-into-control-states` | `($map, $block, $control: 'input', $states: ('disabled', 'readonly'), $except-modifiers: (), $zero-specificity: true, $element-controls: ())` | for a wrapper field component: re-applies its `state` rules on the control's attribute through `:has()`, so `<input disabled>` styles the whole block; an element of a state reads the control relative to itself, derived from a `$control` that starts with it (`> :where(&__wrapper) > input`) or given in `$element-controls` |
+| `parent-has-child` | `($selectors)` function | `.row > .x#{parent-has-child('.before')}` is `.row:has(> .before) > .x` with the `:has()` on the subject |
 | `spread-theme-component` | `($base-map, $theme-map, $component-name, $bps, $use-custom-props, $zero-specificity)` | dark (or any) theme variant of a component |
 | `relative-color-value`, `color-mix-lighten-map`, `color-mix-darken-map`, `color-mix-alpha-map` | functions | shade generation used by the palette |
 
