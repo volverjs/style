@@ -158,6 +158,30 @@ ring on a tile whose native input is hidden) and `pressed-within` is
 `:has(> [aria-pressed="true"])` (a row chosen through the button inside it). The light
 rules and the dark theme read the same table, `src/tools/mixin-modules/_states.scss`.
 
+## `:has()` in application styles
+
+Chrome keeps one invalidation set for every `:has()` of the page, the library's and the
+application's. A `:has()` that is not the subject of its rule (`.page:has(.x) .content`)
+puts its subject in that set and restyles, at every DOM change below its anchor, each
+element there that carries something in it. From 0.1.40 the library puts nothing there; up
+to 0.1.39 its fields did, and a rule like that on a high container restyled every field and
+checkbox of the page at every change (671 elements and about 77 ms on a page of 56 fields
+and 100 checkboxes at 4x CPU throttle, 11 elements and about 2 ms with 0.1.40). The set now
+holds what the application's rules put in it. Safari and Firefox do not pay it.
+
+Put the `:has()` on the subject and let the descendants read a custom property it sets, or
+toggle a class from script:
+
+```scss
+.page:has(.sidebar--collapsed) {
+  --page-content-padding: var(--spacing-md);
+}
+
+.content {
+  padding-inline: var(--page-content-padding, var(--spacing-lg));
+}
+```
+
 ## Presets
 
 `@volverjs/style/scss/presets/outlined-fields` turns every field (`vv-input-text`,

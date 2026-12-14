@@ -379,3 +379,27 @@ context.$aspect-ratio: map.deep-merge(
      role="alert">
   <div class="vv-alert__content">Read more about <code>map.deep-merge</code> in <a href="https://sass-lang.com/documentation/modules/map#deep-merge" target="_blank" rel="noopener noreferrer"><em>SCSS</em> documentation.</a></div>
 </div>
+
+### `:has()` in your own styles
+
+Chrome keeps one invalidation set for every `:has()` of a page, those of the library and those of the application. A `:has()` that is not the subject of its rule, like `.page:has(.sidebar--collapsed) .content`, puts its subject, `.content`, in that set, and at every change of the DOM below its anchor it restyles each element there that carries something in the set, whichever rule put it there. Safari and Firefox do not pay it.
+
+The library writes each of its `:has()` on the subject of its rule and puts nothing in the set. Up to 0.1.39 its fields put their controls, labels and wrappers there, and such a rule on a container high in the page restyled every field and every checkbox of the page whenever anything below it changed: measured with the CPU slowed down 4 times, on a page of 56 fields and 100 checkboxes, 671 elements and about 77 ms for each change, against 11 elements and about 2 ms from 0.1.40. The set now holds what the rules of the application put in it, so each such rule adds to the cost of the others.
+
+Put the `:has()` on the element it tests, and let the descendants read a custom property it sets. A `:has()` in the subject restyles its own element, and the value reaches the descendants through inheritance, only when it changes. A class set from a script works too.
+
+```css
+/* puts .content in the set the page shares */
+.page:has(.sidebar--collapsed) .content {
+  padding-inline: var(--spacing-md);
+}
+
+/* restyles .page at each change, its subtree only when the value changes */
+.page:has(.sidebar--collapsed) {
+  --page-content-padding: var(--spacing-md);
+}
+
+.content {
+  padding-inline: var(--page-content-padding, var(--spacing-lg));
+}
+```
