@@ -254,11 +254,17 @@ $-state-block: null;
 // time, the way the light walk nests an element or an alias under a modifier
 // @param {String|List} $parents - Selector list
 // @param {String} $child - Descendant, possibly starting with a combinator
+// @param {String} $combinator [null] - `_combinator` of the element, between
+//   each parent and the child
 // @return {List} Comma separated list of selector strings
-@function -theme-nest($parents, $child) {
+@function -theme-nest($parents, $child, $combinator: null) {
 	$result: ();
 
 	@each $item in selector.parse($parents) {
+		@if $combinator {
+			$item: '#{$item} #{$combinator}';
+		}
+
 		$result: list.append($result, '#{selector.nest($item, $child)}', $separator: comma);
 	}
 
@@ -330,7 +336,10 @@ $-state-block: null;
 // `$base-map` is threaded down to find it: without it a dark override reached
 // `.block__element` alone and missed the plain markup the alias is there for.
 // Under a parent (a modifier, a state) the element and its alias are nested
-// under every selector of the parent, like the light walk does.
+// under every selector of the parent, like the light walk does, the element
+// through its `_combinator` and the alias as it is written. Nested as a
+// descendant, the dark rule of a modifier also reached the element of a block
+// of the same kind inside the modified one, which the light rule leaves out.
 // Under a state whose `_states` gives elements a suffix of their own, those
 // elements take the classes of the state, `$state-classes`, and the selector
 // the state compounds onto, `$state-base`, with their suffix, as in
@@ -350,6 +359,7 @@ $-state-block: null;
 	@each $el-name, $el-value in $map {
 		$el-selector: '#{$block}__#{$el-name}';
 		$alias: map.get($el-value, '_alias') or map.get($base-map, 'element', $el-name, '_alias');
+		$combinator: map.get($el-value, '_combinator') or map.get($base-map, 'element', $el-name, '_combinator');
 		$own-suffixes: map.get($state-suffixes, $el-name);
 		$parent: $parent-selector;
 
@@ -370,14 +380,14 @@ $-state-block: null;
 		$alias-selectors: null;
 
 		@if $parent {
-			$selectors: -theme-nest($parent, $el-selector);
+			$selectors: -theme-nest($parent, $el-selector, $combinator);
 
 			@if $alias {
 				$alias-selectors: -theme-nest($parent, $alias);
 			}
 
 			@each $suffix in $own-suffixes or () {
-				$selectors: list.join($selectors, -theme-suffix(-theme-nest($state-base, $el-selector), $suffix), $separator: comma);
+				$selectors: list.join($selectors, -theme-suffix(-theme-nest($state-base, $el-selector, $combinator), $suffix), $separator: comma);
 
 				@if $alias {
 					$alias-selectors: list.join($alias-selectors, -theme-suffix(-theme-nest($state-base, $alias), $suffix), $separator: comma);

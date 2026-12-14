@@ -202,10 +202,18 @@ $vv-input-text: (
 }
 ```
 
-An element of such a state would follow the `:has()` of the block, `.vv-input-text:not(:has(...)) .vv-input-text__label`, and a `:has()` before the element a rule styles costs every page that uses it in Chrome (see "`:has()` in your own styles" below). A state can take a map instead: the selector of the block under `'&'`, and one for each element of the state that reads the state on itself. An element without one keeps the selector of the block, and one with it cannot have states of its own under that state.
+An element of such a state would follow the `:has()` of the block, `.vv-input-text:not(:has(...)) .vv-input-text__label`, and a `:has()` before the element a rule styles costs every page that uses it in Chrome (see "`:has()` in your own styles" below). A state can take a map instead: the selector of the block under `'&'`, and one for each element of the state that reads the state on itself. An element without one keeps the selector of the block, and one with it cannot have states of its own under that state. Each element named there has to be an element of the map, or the compile stops with an error, and it takes its `_combinator` under the state as it does elsewhere.
 
 ```scss
 $vv-input-text: (
+  element: (
+    label: (
+      _combinator: '>'
+    ),
+    input: (
+      _alias: ':where(&__wrapper) > input'
+    )
+  ),
   _states: (
     dirty: (
       '&': ':not(:has(> &__wrapper > :placeholder-shown))',

@@ -1114,17 +1114,20 @@
 // element below it that carries one of them (AGENTS.md). One on the subject
 // reaches the element alone. It weighs what `:has(> .before)` weighed, the
 // most specific of `$selectors`.
-// @param {String|List} $selectors - Selectors of the child
+// @param {String|List} $selectors - Selectors of the child, as a list or as a
+//   string with commas: each selector takes its own `~`
 // @return {String} An `:is()` to compound onto the element
 @function parent-has-child($selectors) {
 	$self: ();
 	$before: ();
 	$after: ();
 
-	@each $item in $selectors {
-		$self: list.append($self, $item, $separator: comma);
-		$before: list.append($before, '#{$item} ~ *', $separator: comma);
-		$after: list.append($after, '~ #{$item}', $separator: comma);
+	@each $entry in $selectors {
+		@each $item in selector.parse($entry) {
+			$self: list.append($self, '#{$item}', $separator: comma);
+			$before: list.append($before, '#{$item} ~ *', $separator: comma);
+			$after: list.append($after, '~ #{$item}', $separator: comma);
+		}
 	}
 
 	@return ':is(#{list-to-string($self)}, #{list-to-string($before)}, :has(#{list-to-string($after)}))';
