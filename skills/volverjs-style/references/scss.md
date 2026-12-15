@@ -259,7 +259,7 @@ example).
 | `wrap-with-where` | `($selector, $enabled: true)` | `:where()` wrapper |
 | `layer` | `($name, $enabled, $prefix)` | emit inside a cascade layer when enabled |
 | `spread-map-into-control-states` | `($map, $block, $control: 'input', $states: ('disabled', 'readonly'), $except-modifiers: (), $zero-specificity: true, $element-controls: ())` | for a wrapper field component: re-applies its `state` rules on the control's attribute through `:has()`, so `<input disabled>` styles the whole block; an element of a state reads the control relative to itself, derived from a `$control` that starts with it (`> :where(&__wrapper) > input`) or given in `$element-controls` |
-| `parent-has-child` | `($selectors)` function | `.row > .x#{parent-has-child('.before')}` is `.row:has(> .before) > .x` with the `:has()` on the subject |
+| `parent-has-child` | `($selectors)` function | `.row > .x#{parent-has-child('.before')}` matches what `.row:has(> .before) > .x` matches, with the `:has()` on the subject; compound selectors only, without `:has()` |
 | `spread-theme-component` | `($base-map, $theme-map, $component-name, $bps, $use-custom-props, $zero-specificity)` | dark (or any) theme variant of a component |
 | `relative-color-value`, `color-mix-lighten-map`, `color-mix-darken-map`, `color-mix-alpha-map` | functions | shade generation used by the palette |
 

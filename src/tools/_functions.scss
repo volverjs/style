@@ -1107,8 +1107,10 @@
 
 // The parent of the element has a child that matches one of `$selectors`,
 // read on the element: it is that child, follows one, or has one after it.
-// `.row > .x` with it is `.row:has(> .before) > .x`, with the `:has()` on the
-// element the rule styles. A `:has()` before the subject puts the features of
+// `.row > .x#{parent-has-child('.before')}`, which compiles to `.row >
+// .x:is(.before, .before ~ *, :has(~ .before))`, matches what `.row:has(>
+// .before) > .x` matches, with the `:has()` on the element the rule styles
+// instead of the row. A `:has()` before the subject puts the features of
 // the subject in the invalidation set of `:has()` that the whole page shares,
 // and a `:has()` of an application on a high container then restyles every
 // element below it that carries one of them (AGENTS.md). One on the subject
@@ -1116,7 +1118,9 @@
 // most specific of `$selectors`. Each selector is a compound, the child alone:
 // with a combinator the three forms would read different elements (`.c .d`
 // is the element itself under a `.c`, but `:has(~ .c .d)` a `.d` inside a
-// sibling), so the compile stops on one.
+// sibling), and a `:has()` in it would end up nested in the `:has(~ ...)`,
+// which CSS forbids, so the forgiving `:is()` would drop that form alone. The
+// compile stops on either.
 // @param {String|List} $selectors - Compound selectors of the child, as a
 //   list or as a string with commas: each selector takes its own `~`
 // @return {String} An `:is()` to compound onto the element
@@ -1127,8 +1131,8 @@
 
 	@each $entry in $selectors {
 		@each $item in selector.parse($entry) {
-			@if list.length($item) > 1 {
-				@error 'parent-has-child() reads a child of the parent through a compound selector, without combinators: `#{$item}`';
+			@if list.length($item) > 1 or holds-has($item) {
+				@error 'parent-has-child() reads a child of the parent through a compound selector, without combinators or `:has()`: `#{$item}`';
 			}
 
 			$self: list.append($self, '#{$item}', $separator: comma);

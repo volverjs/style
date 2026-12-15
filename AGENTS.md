@@ -31,9 +31,11 @@ takes `&` in its `$control` too, and a list of them, relative to the block insid
 `> :where(&__wrapper) > input` reads the state of the control of the field, where a wrapper
 looked up anywhere in the block also finds the one of a field of the same type in a slot, and
 dims the field when that one is disabled. The elements of those states read the control on
-themselves, relative to the element: the mixin derives it from the entries of `$control` that
-start with the element, and `$element-controls` gives it for an element the control is not in
-(the `drop-area` of `vv-input-file`, before the wrapper). An `&` inside quotes or escaped as `\&`
+themselves, relative to the element: the mixin derives it when every entry of `$control`
+starts with the element, and `$element-controls` gives it for an element the control is not in
+(the `drop-area` of `vv-input-file`, before the wrapper) or one that an entry does not start
+with. An element that neither reaches keeps the `:has()` on the block, before the element,
+which `check:has` rejects. An `&` inside quotes or escaped as `\&`
 stays a character (`resolve-block` in `_functions.scss`). `_states`, at the root of a map,
 gives the states of its block their own suffix, with `&` for the block, where the table of
 `_states.scss` is shared by every map, those of applications included: `vv-input-text` and
@@ -188,8 +190,9 @@ outputs: that is what tells you which rules moved.
   the page with 0.1.39, and restyles 11, about 2 ms, with 0.1.40, against 10 without the rule
   of the application. Removing a tag or a class from one rule gains nothing while another rule
   still brings it: only an empty set keeps the page out. A condition goes on the element the
-  rule styles: `parent-has-child()` for a child of a row (`.row > .x` with it is
-  `.row:has(> .before) > .x`), a sibling combinator or a `:has(~ ...)` for an element that comes
+  rule styles: `parent-has-child()` for a child of a row (`.row > .x` with it compiles to
+  `.row > .x:is(.before, .before ~ *, :has(~ .before))`, which matches what
+  `.row:has(> .before) > .x` matched), a sibling combinator or a `:has(~ ...)` for an element that comes
   before the one it reads (the floating label reads the wrapper after it), the map form of
   `_states` for the elements of a state of the block, and `$element-controls` for those of the
   control states. Rewritten so, the selectors keep their specificity, except those of the rules

@@ -996,12 +996,19 @@ $-state-block: null;
 // An element of a state reads the control on itself, `.block
 // .block__wrapper:has(> input[disabled])`, where `.block:has(...)
 // .block__wrapper` put the element in the invalidation set of `:has()` that
-// the whole page shares (see `parent-has-child()`). An entry of `$control`
-// that starts with the element, `> :where(&__wrapper) > input` for `wrapper`,
-// gives the control relative to it, `> input`. `$element-controls` gives those
-// of an element the control is not in, by element, with `&` for the block:
+// the whole page shares (see `parent-has-child()`). When every entry of
+// `$control` starts with the element, `> :where(&__wrapper) > input` for
+// `wrapper`, each gives the control relative to it, `> input`.
+// `$element-controls` gives those of an element the control is not in, or
+// that one entry does not start with, by element, with `&` for the block:
 // `(drop-area: '~ :where(&__wrapper) > input')`. An element neither reaches
-// keeps the `:has()` on the block.
+// keeps the `:has()` on the block, which `check:has` rejects.
+// With `$except-modifiers` the element is nested under the block that owns
+// it, `.block:not(.block--readonly) > .block__wrapper:has(...)`: under any
+// block, a readonly field inside one that is not readonly would take the
+// state. An element derived from `$control` is a child of the block, as its
+// entries say; one of `$element-controls` takes its `_combinator`. An alias is
+// nested as it is written, so one that does not start with `>` is not tied.
 @mixin spread-map-into-control-states(
 	$map,
 	$block,
@@ -1056,6 +1063,7 @@ $-state-block: null;
 				// the element
 				$ancestor: $selector;
 				$has: '';
+				$owner: '';
 				$relative: -controls-of-element(
 					$element,
 					$control,
@@ -1076,10 +1084,24 @@ $-state-block: null;
 
 					$ancestor: '#{$component-selector}#{$exception}';
 					$has: ':has(#{list-to-string($relative-controls)})';
+
+					// The block of the exception is the one that owns the
+					// element (see above)
+					@if $exception != '' {
+						@if map.has-key($element-controls, $element) {
+							$element-combinator: map.get($map, 'element', $element, '_combinator');
+
+							@if $element-combinator {
+								$owner: '#{$element-combinator} ';
+							}
+						} @else {
+							$owner: '> ';
+						}
+					}
 				}
 
 				$element-selector: (
-					'#{$ancestor} #{$component-selector}__#{$element}#{$has}'
+					'#{$ancestor} #{$owner}#{$component-selector}__#{$element}#{$has}'
 				);
 
 				// The alias is a second selector for the same element, not a

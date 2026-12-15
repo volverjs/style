@@ -274,16 +274,19 @@ $-state-block: null;
 // A key the walk reads instead of emitting (`_combinator`, `_alias`) of an
 // element, where the light walk finds it: on the element of the theme map,
 // on the element at the same place in the base map (`$base-scope`, the
-// modifier or the state the theme map is walking), then on the element at the
-// root of the base map. An empty string is a value and stops the search, as
-// in the light walk.
+// modifier or the state the theme map is walking), then on the element of the
+// map that owns it, `$base-owner`: the root of the base map, or for the
+// elements of a state of an element (`.block__wrapper__hint`) that element,
+// as the light walk restarts its `$original` there. An empty string is a
+// value and stops the search, as in the light walk.
 // @param {String} $key - Key of the element map
 // @param {String} $el-name - Element name
 // @param {Map} $el-value - Element map of the theme
 // @param {Map} $base-scope - Base map at the level the theme map is walking
+// @param {Map} $base-owner - Base map of the block or element that owns it
 // @param {Map} $base-map - Base map of the component
 // @return {*} The value, or null
-@function -theme-element-meta($key, $el-name, $el-value, $base-scope, $base-map) {
+@function -theme-element-meta($key, $el-name, $el-value, $base-scope, $base-owner, $base-map) {
 	$value: map.get($el-value, $key);
 
 	@if not $value and meta.type-of($base-scope) == 'map' {
@@ -291,7 +294,11 @@ $-state-block: null;
 	}
 
 	@if not $value {
-		$value: map.get($base-map, 'element', $el-name, $key);
+		$owner: $base-owner or $base-map;
+
+		@if meta.type-of($owner) == 'map' {
+			$value: map.get($owner, 'element', $el-name, $key);
+		}
 	}
 
 	@return $value;
@@ -401,6 +408,7 @@ $-state-block: null;
 	$parent-selector: null,
 	$base-map: (),
 	$base-scope: null,
+	$base-owner: null,
 	$bps: (xxs: 0),
 	$zero-specificity: true,
 	$state-classes: null,
@@ -409,8 +417,9 @@ $-state-block: null;
 ) {
 	@each $el-name, $el-value in $map {
 		$el-selector: '#{$block}__#{$el-name}';
-		$alias: -theme-element-meta('_alias', $el-name, $el-value, $base-scope, $base-map);
-		$combinator: -theme-element-meta('_combinator', $el-name, $el-value, $base-scope, $base-map);
+		$base-element: -theme-base-child($base-scope or $base-owner or $base-map, 'element', $el-name);
+		$alias: -theme-element-meta('_alias', $el-name, $el-value, $base-scope, $base-owner, $base-map);
+		$combinator: -theme-element-meta('_combinator', $el-name, $el-value, $base-scope, $base-owner, $base-map);
 		$own-suffixes: map.get($state-suffixes, $el-name);
 		$parent: $parent-selector;
 
@@ -468,7 +477,8 @@ $-state-block: null;
 				$parent-selector: $selectors,
 				$alias-selector: $alias-selectors,
 				$base-map: $base-map,
-				$base-scope: -theme-base-child($base-scope or $base-map, 'element', $el-name),
+				$base-scope: $base-element,
+				$base-owner: $base-element,
 				$bps: $bps,
 				$zero-specificity: $zero-specificity
 			);
@@ -513,8 +523,10 @@ $-state-block: null;
 // modifier, an element, possibly a list of them) and `$alias-selector` the
 // alias of an element, which takes the `.state` class and the suffixes like
 // the light walk gives it, but not the `--state` modifier. `$base-scope` is
-// the map of the base at the level of `$map`, as in `_theme-spread-modifiers`.
-@mixin _theme-spread-states($map, $prefix, $block, $parent-selector: null, $alias-selector: null, $base-map: (), $base-scope: null, $bps: (xxs: 0), $zero-specificity: true) {
+// the map of the base at the level of `$map`, as in `_theme-spread-modifiers`,
+// and `$base-owner` the base map of the element whose states these are, if
+// any (see `-theme-element-meta`).
+@mixin _theme-spread-states($map, $prefix, $block, $parent-selector: null, $alias-selector: null, $base-map: (), $base-scope: null, $base-owner: null, $bps: (xxs: 0), $zero-specificity: true) {
 	@each $state-name, $state-value in $map {
 		@if list.index($valid-states, $state-name) {
 			$base: $block;
@@ -577,7 +589,8 @@ $-state-block: null;
 					$block: $block,
 					$parent-selector: list.join($state-selectors, $suffix-selectors, $separator: comma),
 					$base-map: $base-map,
-					$base-scope: -theme-base-child($base-scope or $base-map, 'state', $state-name),
+					$base-scope: -theme-base-child($base-scope or $base-owner or $base-map, 'state', $state-name),
+					$base-owner: $base-owner,
 					$bps: $bps,
 					$zero-specificity: $zero-specificity,
 					$state-classes: $state-selectors,

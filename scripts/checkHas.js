@@ -229,21 +229,36 @@ const anchorOf = (compound) => {
 	return text
 }
 
-// The complex selectors inside the `:is()`, `:where()` and `:not()` of a
-// selector, at any depth, that hold more than one compound: `.x :is(.a:has(.b)
-// button)` hides a non-subject `:has()` in its last compound. An argument of
-// a single compound is part of the compound around it, which the anchor check
-// already reads (`.a:not(:has(.b))` is anchored on `.a`).
+// The selector list a pseudo-class takes, or null: the argument of `:is()`,
+// `:where()` and `:not()`, what follows `of` in `:nth-child()` and
+// `:nth-last-child()`
+const selectorListOf = (simple) => {
+	if (simple.kind !== 'pseudo-class' || !simple.argument) {
+		return null
+	}
+	if (/^(is|where|not)$/.test(simple.name)) {
+		return simple.argument
+	}
+	if (/^nth-(last-)?child$/.test(simple.name)) {
+		const of = /\sof\s/i.exec(simple.argument)
+		return of ? simple.argument.slice(of.index + of[0].length) : null
+	}
+	return null
+}
+
+// The complex selectors inside the selector lists of a selector (`:is()`,
+// `:where()`, `:not()`, `:nth-child(... of ...)`), at any depth, that hold more
+// than one compound: `.x :is(.a:has(.b) button)` hides a non-subject `:has()`
+// in its last compound, and so does `.x:nth-child(1 of .a:has(.b) .c)`. An
+// argument of a single compound is part of the compound around it, which the
+// anchor check already reads (`.a:not(:has(.b))` is anchored on `.a`).
 const nestedComplexesOf = (complex) => {
 	const found = []
 	for (const compound of compoundsOf(complex)) {
 		for (const simple of simplesOf(compound)) {
-			if (
-				simple.kind === 'pseudo-class' &&
-				/^(is|where|not)$/.test(simple.name) &&
-				simple.argument
-			) {
-				for (const argument of splitList(simple.argument)) {
+			const list = selectorListOf(simple)
+			if (list) {
+				for (const argument of splitList(list)) {
 					if (compoundsOf(argument).length > 1) {
 						found.push(argument)
 					}
