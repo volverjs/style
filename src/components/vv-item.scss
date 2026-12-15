@@ -20,9 +20,10 @@ $component-selector: '.#{ $component-name}';
 // step of weight a chosen or a current row takes would be lost next to it,
 // so on those rows the surface and the bar carry the state alone. The map
 // cannot say "a title that has a description beside it", and this rule comes
-// after the state rules it has to win over at the same specificity.
+// after the state rules it has to win over at the same specificity. The title
+// reads the description on itself, see `parent-has-child()`.
 @include wrap-with-where(
-	$selector: '#{$component-selector}__content:has(> #{$component-selector}__description) > #{$component-selector}__title',
+	$selector: '#{$component-selector}__content > #{$component-selector}__title#{parent-has-child('#{$component-selector}__description')}',
 	$enabled: $zero-specificity-for-components
 ) {
 	font-weight: var(--font-semibold);

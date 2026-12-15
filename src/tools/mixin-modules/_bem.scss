@@ -24,8 +24,11 @@
 // under any modifier nested in the map. The state of an element keeps the
 // shared suffix, which reads the element itself. Only a map emitted through
 // `spread-map-into-bem` has them: a state emitted by an entry with
-// `spread-map-into-states` directly takes the shared suffix.
+// `spread-map-into-states` directly takes the shared suffix. The suffixes the
+// elements of a state of the block read on themselves come with them, see
+// `state-element-overrides`.
 $-state-overrides: ();
+$-state-element-overrides: ();
 $-state-block: null;
 
 // ============================================
@@ -113,8 +116,10 @@ $-state-block: null;
 
 		// Restored at the end, for a map emitted in the content of another
 		$outer-state-overrides: $-state-overrides;
+		$outer-state-element-overrides: $-state-element-overrides;
 		$outer-state-block: $-state-block;
 		$-state-overrides: state-overrides($map, $selector) !global;
+		$-state-element-overrides: state-element-overrides($map, $selector) !global;
 		$-state-block: $selector !global;
 
 		// custom props
@@ -231,6 +236,7 @@ $-state-block: null;
 		}
 
 		$-state-overrides: $outer-state-overrides !global;
+		$-state-element-overrides: $outer-state-element-overrides !global;
 		$-state-block: $outer-state-block !global;
 	}
 }
@@ -350,6 +356,12 @@ $-state-block: null;
 // Elements
 // ============================================
 
+// Under a state of the block whose `_states` gives elements a suffix of their
+// own (see `state-element-overrides`), `$state-suffixes` maps those elements
+// to it, `$state-classes` holds the selectors of the state without the suffix
+// of the block, and `$state-base` the block before that suffix. Such an
+// element takes the classes, and the base with its own suffix after it; the
+// others take `$modifier`, every selector of the state.
 @mixin spread-map-into-elements(
 	$original: (),
 	$map: (),
@@ -359,7 +371,10 @@ $-state-block: null;
 	$modifier: null,
 	$use-custom-props: true,
 	$zero-specificity: true,
-	$bps: (xxs: 0)
+	$bps: (xxs: 0),
+	$state-classes: null,
+	$state-base: null,
+	$state-suffixes: ()
 ) {
 	@if not $block {
 		$block: &;
@@ -372,6 +387,18 @@ $-state-block: null;
 			// expands to travels in `$modifier` instead. Passing a selector
 			// list here would suffix its last entry alone.
 			$selector: $block + '__' + $element;
+			$own-suffixes: map.get($state-suffixes, $element);
+			$parent: $modifier;
+
+			@if $own-suffixes {
+				$parent: $state-classes;
+
+				// `state-selectors` glues `--<state>` to the end of the
+				// selector, which ends in the suffix here
+				@if map.get($value, 'state') {
+					@error '`#{$element}` reads a state of `#{$block}` through its own suffix in `_states`, and a state of `#{$element}` under it would follow that suffix: style it outside that state';
+				}
+			}
 
 			// combinator
 			$combinator: map.get($value, '_combinator');
@@ -380,15 +407,28 @@ $-state-block: null;
 				$combinator: map.get($original, $key, $element, '_combinator');
 			}
 
-			@if $modifier {
+			@if $parent {
 				$selectors: ();
 
-				@each $item in selector.parse($modifier) {
+				@each $item in selector.parse($parent) {
 					@if $combinator {
 						$item: '#{$item} #{$combinator}';
 					}
 
 					$selectors: list.join($selectors, selector.nest($item, $selector));
+				}
+
+				// The element reads the state on itself
+				@if $own-suffixes {
+					$base: $state-base;
+
+					@if $combinator {
+						$base: '#{$base} #{$combinator}';
+					}
+
+					@each $suffix in $own-suffixes {
+						$selectors: list.append($selectors, '#{selector.nest($base, $selector)}#{$suffix}', $separator: comma);
+					}
 				}
 
 				$selector: list-to-string($selectors);
@@ -409,15 +449,21 @@ $-state-block: null;
 				// the alias is nested under a modifier `&` would otherwise be.
 				$alias: resolve-block($alias, $block);
 
-				@if $modifier {
+				@if $parent {
 					// One entry per selector of the modifier, in the same
 					// order as `$selector` above: `spread-map-into-states`
 					// pairs the two lists by index, so an `_alias` has to be
 					// a single selector, not a list of them.
 					$aliases: ();
 
-					@each $item in selector.parse($modifier) {
+					@each $item in selector.parse($parent) {
 						$aliases: list.join($aliases, selector.nest($item, $alias));
+					}
+
+					@if $own-suffixes {
+						@each $suffix in $own-suffixes {
+							$aliases: list.append($aliases, '#{selector.nest($state-base, $alias)}#{$suffix}', $separator: comma);
+						}
 					}
 
 					$alias: list-to-string($aliases);
@@ -575,6 +621,30 @@ $-state-block: null;
 
 				$selector: list-to-string($selectors);
 
+				// The elements that read the state on themselves take the
+				// classes of the state and the block without its suffix,
+				// to which they add their own. `_states` belongs to the block
+				// of the map, a single selector, so they come with one item.
+				$element-suffixes: ();
+				$state-classes: null;
+				$state-base: null;
+
+				@if list.length($block-items) == 1 {
+					$element-suffixes: -state-element-overrides-of(list.nth($block-items, 1), $state);
+				}
+
+				@if list.length($element-suffixes) > 0 {
+					$state-classes: list-to-string(
+						state-selectors(
+							$item: list.nth($block-items, 1),
+							$state: $state,
+							$overrides: ($state: ()),
+							$modifier: $modifier
+						)
+					);
+					$state-base: '#{$modifier}#{list.nth($block-items, 1)}';
+				}
+
 				// A pseudo-element reached through the user agent shadow tree
 				// takes only the selectors without a `:has()`, as in
 				// `spread-map-into-elements`
@@ -639,7 +709,10 @@ $-state-block: null;
 						$modifier: $selector,
 						$use-custom-props: $use-custom-props,
 						$zero-specificity: $zero-specificity,
-						$bps: $bps
+						$bps: $bps,
+						$state-classes: $state-classes,
+						$state-base: $state-base,
+						$state-suffixes: $element-suffixes
 					);
 				}
 
@@ -668,6 +741,16 @@ $-state-block: null;
 	// `$block-item` comes from `selector.parse()`, a list: compared as text
 	@if $-state-block and '#{$block-item}' == '#{$-state-block}' {
 		@return $-state-overrides;
+	}
+
+	@return ();
+}
+
+// The suffixes the elements of `$state` read on themselves when the item is
+// the block of the map being emitted, as a map from an element to a list
+@function -state-element-overrides-of($block-item, $state) {
+	@if $-state-block and '#{$block-item}' == '#{$-state-block}' {
+		@return map.get($-state-element-overrides, $state) or ();
 	}
 
 	@return ();
@@ -909,13 +992,36 @@ $-state-block: null;
 // also reads a disabled control in the content of a slot, a field of the same
 // type included, and dims the whole field. `:where()` keeps the specificity of
 // a bare `input` under `$zero-specificity: false`.
+
+// An element of a state reads the control on itself, `.block
+// .block__wrapper:has(> input[disabled])`, where `.block:has(...)
+// .block__wrapper` put the element in the invalidation set of `:has()` that
+// the whole page shares (see `parent-has-child()`). When every entry of
+// `$control` starts with the element, `> :where(&__wrapper) > input` for
+// `wrapper`, each gives the control relative to it, `> input`.
+// `$element-controls` gives those of an element the control is not in, or
+// that one entry does not start with, by element, with `&` for the block:
+// `(drop-area: '~ :where(&__wrapper) > input')`. An element neither reaches
+// keeps the `:has()` on the block, which `check:has` rejects.
+// With `$except-modifiers` the element is nested under the block that owns
+// it, `.block:not(.block--readonly) > .block__wrapper:has(...)`: under any
+// block, a readonly field inside one that is not readonly would take the
+// state. An element derived from `$control` is a child of the block, as its
+// entries say, and one of `$element-controls` with `_combinator: '>'` too.
+// Where the place of a selector under the block is not known, an element of
+// `$element-controls` without that combinator or an alias that does not start
+// with `>`, the selector keeps the `:has()` on the block under an exception,
+// as before 0.1.40, which ties the exception to the block of the control and
+// which `check:has` rejects: give the element its combinator or its alias a
+// `>` to read the control on itself.
 @mixin spread-map-into-control-states(
 	$map,
 	$block,
 	$control: 'input',
 	$states: ('disabled', 'readonly'),
 	$except-modifiers: (),
-	$zero-specificity: true
+	$zero-specificity: true,
+	$element-controls: ()
 ) {
 	$component-selector: '.#{$block}';
 	$exception: '';
@@ -951,13 +1057,57 @@ $-state-block: null;
 			@each $element, $element-map
 				in map.get($map, 'state', $state, 'element')
 			{
-				$element-selector: (
-					'#{$selector} #{$component-selector}__#{$element}'
-				);
 				$alias: map.get($map, 'element', $element, '_alias');
 
 				@if $alias {
 					$alias: resolve-block($alias, $component-selector);
+				}
+
+				// What goes before the element and after it: the block that
+				// has the control, or the block and the control relative to
+				// the element
+				$ancestor: $selector;
+				$has: '';
+				$owner: '';
+				$relative: -controls-of-element(
+					$element,
+					$control,
+					$element-controls,
+					$component-selector
+				);
+
+				@if list.length($relative) > 0 {
+					$relative-controls: ();
+
+					@each $item in $relative {
+						$relative-controls: list.append(
+							$relative-controls,
+							'#{$item}[#{$state}]',
+							$separator: comma
+						);
+					}
+
+					$ancestor: '#{$component-selector}#{$exception}';
+					$has: ':has(#{list-to-string($relative-controls)})';
+
+					// The block of the exception is the one that owns the
+					// element (see above)
+					@if $exception != '' {
+						@if not map.has-key($element-controls, $element) or map.get($map, 'element', $element, '_combinator') == '>' {
+							$owner: '> ';
+						}
+					}
+				}
+
+				// Under an exception, a selector whose place under the block
+				// is not known keeps the `:has()` on the block (see above)
+				$tied: $exception == '' or $has == '';
+				$element-selector: (
+					'#{$ancestor} #{$owner}#{$component-selector}__#{$element}#{$has}'
+				);
+
+				@if not $tied and $owner == '' {
+					$element-selector: ('#{$selector} #{$component-selector}__#{$element}');
 				}
 
 				// The alias is a second selector for the same element, not a
@@ -966,9 +1116,15 @@ $-state-block: null;
 				// with a space and compile them to one selector that matches
 				// a `.vv-input-text` nested inside its own element.
 				@if $alias {
+					$alias-selector: '#{$ancestor} #{$alias}#{$has}';
+
+					@if not $tied and string.index($alias, '>') != 1 {
+						$alias-selector: '#{$selector} #{$alias}';
+					}
+
 					$element-selector: list.append(
 						$element-selector,
-						('#{$selector} #{$alias}')
+						($alias-selector)
 					);
 				}
 
@@ -1032,6 +1188,41 @@ $-state-block: null;
 	}
 }
 
+// The controls of `$control` relative to `$element`, with `&` resolved: its
+// entry in `$element-controls`, or the rest of every entry of `$control` that
+// starts with the element. Empty when an entry of `$control` does not, so the
+// element never reads fewer controls than the block.
+@function -controls-of-element($element, $control, $element-controls, $block) {
+	$result: ();
+
+	@if map.has-key($element-controls, $element) {
+		@each $item in map.get($element-controls, $element) {
+			$result: list.append($result, resolve-block($item, $block), $separator: comma);
+		}
+
+		@return $result;
+	}
+
+	@each $item in $control {
+		$item: resolve-block($item, $block);
+		$rest: null;
+
+		@each $head in ('> :where(#{$block}__#{$element}) ', '> #{$block}__#{$element} ') {
+			@if not $rest and string.index($item, $head) == 1 {
+				$rest: string.slice($item, string.length($head) + 1);
+			}
+		}
+
+		@if not $rest {
+			@return ();
+		}
+
+		$result: list.append($result, $rest, $separator: comma);
+	}
+
+	@return $result;
+}
+
 // ============================================
 // The row of a field
 // ============================================
@@ -1086,6 +1277,12 @@ $-state-block: null;
 // restyled every icon below it. A bare icon keeps the position its `_alias`
 // gives it, as every icon did before these rules came in 0.1.34.
 
+// The rules read the content on each child of the wrapper, through
+// `parent-has-child()`, not on the wrapper: `.wrapper:has(> .before) > input`
+// put `input` and every class of these children in the invalidation set of
+// `:has()` that the whole page shares. Only the wrapper itself, which takes the
+// flow of a row with content before, reads it through a `:has()` of its own.
+
 // `$control` lists the elements that hold the control and `$control-tags`
 // the tags of the control in markup without them. `$icons` lists the
 // elements of the icons, none for a field whose map has no icon. `$trailing`
@@ -1109,8 +1306,9 @@ $-state-block: null;
 	$icons: ('icon', 'icon-after')
 ) {
 	$b: '.#{$block}';
-	$with-before: '#{$b}__wrapper:has(> #{$b}__#{$before})';
-	$with-content: '#{$b}__wrapper:has(> #{$b}__#{$before}, > #{$b}__#{$after})';
+	$wrapper: '#{$b}__wrapper';
+	$in-before: parent-has-child('#{$b}__#{$before}');
+	$in-content: parent-has-child(('#{$b}__#{$before}', '#{$b}__#{$after}'));
 	$controls: ();
 
 	@each $element in $control {
@@ -1139,7 +1337,7 @@ $-state-block: null;
 
 	// content on either side
 	@include wrap-with-where(
-		$selector: '#{$with-content} > #{$controls}',
+		$selector: '#{$wrapper} > #{$controls}#{$in-content}',
 		$enabled: $zero-specificity
 	) {
 		flex: 1 1 $control-min-width;
@@ -1150,7 +1348,7 @@ $-state-block: null;
 	// 1000 that part left content that fitted exactly a fraction of a pixel
 	// short of its width, enough to wrap it, at 0.3px of field width
 	@include wrap-with-where(
-		$selector: '#{$with-content} > #{$b}__#{$after}',
+		$selector: '#{$wrapper} > #{$b}__#{$after}#{$in-content}',
 		$enabled: $zero-specificity
 	) {
 		flex: 1000000 1 0%;
@@ -1160,7 +1358,7 @@ $-state-block: null;
 
 	@each $element in $fixed {
 		@include wrap-with-where(
-			$selector: '#{$with-content} > #{$b}__#{$element}',
+			$selector: '#{$wrapper} > #{$b}__#{$element}#{$in-content}',
 			$enabled: $zero-specificity
 		) {
 			flex-shrink: 0;
@@ -1170,7 +1368,7 @@ $-state-block: null;
 
 	@if list.length($icons) > 0 {
 		@include wrap-with-where(
-			$selector: '#{$with-content} > #{$icons-after}',
+			$selector: '#{$wrapper} > #{$icons-after}#{$in-content}',
 			$enabled: $zero-specificity
 		) {
 			order: 1;
@@ -1181,7 +1379,7 @@ $-state-block: null;
 		}
 
 		@include wrap-with-where(
-			$selector: '#{$with-content} > #{$icons-before}',
+			$selector: '#{$wrapper} > #{$icons-before}#{$in-content}',
 			$enabled: $zero-specificity
 		) {
 			position: relative;
@@ -1192,7 +1390,10 @@ $-state-block: null;
 	}
 
 	// content before the control
-	@include wrap-with-where($selector: $with-before, $enabled: $zero-specificity) {
+	@include wrap-with-where(
+		$selector: '#{$wrapper}:has(> #{$b}__#{$before})',
+		$enabled: $zero-specificity
+	) {
 		flex-flow: row-reverse wrap-reverse;
 		justify-content: flex-end;
 	}
@@ -1200,7 +1401,7 @@ $-state-block: null;
 	// The content keeps the place it has in a row of the field: centred in a
 	// line at least `$before-min-height` tall, at the start of a line of its own
 	@include wrap-with-where(
-		$selector: '#{$with-before} > #{$b}__#{$before}',
+		$selector: '#{$wrapper} > #{$b}__#{$before}#{$in-before}',
 		$enabled: $zero-specificity
 	) {
 		order: $count + 4;
@@ -1213,7 +1414,7 @@ $-state-block: null;
 
 	@if list.length($icons) > 0 {
 		@include wrap-with-where(
-			$selector: '#{$with-before} > #{$icons-before}',
+			$selector: '#{$wrapper} > #{$icons-before}#{$in-before}',
 			$enabled: $zero-specificity
 		) {
 			order: $count + 3;
@@ -1221,7 +1422,7 @@ $-state-block: null;
 	}
 
 	@include wrap-with-where(
-		$selector: '#{$with-before} > #{$controls}',
+		$selector: '#{$wrapper} > #{$controls}#{$in-before}',
 		$enabled: $zero-specificity
 	) {
 		order: $count + 2;
@@ -1229,7 +1430,7 @@ $-state-block: null;
 
 	@each $element in $trailing {
 		@include wrap-with-where(
-			$selector: '#{$with-before} > #{$b}__#{$element}',
+			$selector: '#{$wrapper} > #{$b}__#{$element}#{$in-before}',
 			$enabled: $zero-specificity
 		) {
 			order: $count - list.index($trailing, $element) + 2;

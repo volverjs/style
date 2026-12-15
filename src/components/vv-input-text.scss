@@ -37,13 +37,19 @@ $component-map: $vv-input-text;
 // The values are the ones of the dirty state, read from the map, so a preset
 // that restyles the floated label, as `outlined-fields` does, reaches this
 // one too. With `auto-width` the paddings go to `__inner`, which carries them.
-$-floating-before: '.#{$component-name}--floating:has(> .#{$component-name}__wrapper > .#{$component-name}__input-before)';
+// The label reads the content in the wrapper after it, and the input follows
+// it in the wrapper: a `:has()` on the block before them, `.field:has(>
+// .wrapper > .before) .input`, put them in the invalidation set of `:has()`
+// that the whole page shares (see `parent-has-child()`).
+$-floating: '.#{$component-name}--floating';
+$-wrapper: '.#{$component-name}__wrapper';
+$-before: '.#{$component-name}__input-before';
 $-auto-width: '.#{$component-name}--auto-width';
 $-dirty: map.get($component-map, 'modifier', 'floating', 'state', 'dirty', 'element');
 $-auto-width-dirty: map.get($component-map, 'modifier', 'auto-width', 'modifier', 'floating', 'state', 'dirty', 'element');
 
 @include wrap-with-where(
-	$selector: '#{$-floating-before} > :is(.#{$component-name}__label, label)',
+	$selector: '#{$-floating} > :is(.#{$component-name}__label, label):has(~ #{$-wrapper} > #{$-before})',
 	$enabled: $zero-specificity-for-components
 ) {
 	// Through the custom properties of that state when the components use
@@ -58,7 +64,7 @@ $-auto-width-dirty: map.get($component-map, 'modifier', 'auto-width', 'modifier'
 }
 
 @include wrap-with-where(
-	$selector: '#{$-floating-before} > .#{$component-name}__wrapper > .#{$component-name}__input-before, #{$-floating-before}:not(#{$-auto-width}) > .#{$component-name}__wrapper > input, #{$-floating-before}:not(#{$-auto-width}) > .#{$component-name}__wrapper > .#{$component-name}__inner > input',
+	$selector: '#{$-floating} > #{$-wrapper} > #{$-before}, #{$-floating}:not(#{$-auto-width}) > #{$-wrapper} > #{$-before} ~ input, #{$-floating}:not(#{$-auto-width}) > #{$-wrapper} > #{$-before} ~ .#{$component-name}__inner > input',
 	$enabled: $zero-specificity-for-components
 ) {
 	padding-top: map.get($-dirty, 'input', [padding-top]);
@@ -66,7 +72,7 @@ $-auto-width-dirty: map.get($component-map, 'modifier', 'auto-width', 'modifier'
 }
 
 @include wrap-with-where(
-	$selector: '#{$-floating-before}#{$-auto-width} > .#{$component-name}__wrapper > .#{$component-name}__inner',
+	$selector: '#{$-floating}#{$-auto-width} > #{$-wrapper} > #{$-before} ~ .#{$component-name}__inner',
 	$enabled: $zero-specificity-for-components
 ) {
 	padding-top: map.get($-auto-width-dirty, 'inner', [padding-top]);
