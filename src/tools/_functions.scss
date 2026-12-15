@@ -1113,9 +1113,12 @@
 // and a `:has()` of an application on a high container then restyles every
 // element below it that carries one of them (AGENTS.md). One on the subject
 // reaches the element alone. It weighs what `:has(> .before)` weighed, the
-// most specific of `$selectors`.
-// @param {String|List} $selectors - Selectors of the child, as a list or as a
-//   string with commas: each selector takes its own `~`
+// most specific of `$selectors`. Each selector is a compound, the child alone:
+// with a combinator the three forms would read different elements (`.c .d`
+// is the element itself under a `.c`, but `:has(~ .c .d)` a `.d` inside a
+// sibling), so the compile stops on one.
+// @param {String|List} $selectors - Compound selectors of the child, as a
+//   list or as a string with commas: each selector takes its own `~`
 // @return {String} An `:is()` to compound onto the element
 @function parent-has-child($selectors) {
 	$self: ();
@@ -1124,6 +1127,10 @@
 
 	@each $entry in $selectors {
 		@each $item in selector.parse($entry) {
+			@if list.length($item) > 1 {
+				@error 'parent-has-child() reads a child of the parent through a compound selector, without combinators: `#{$item}`';
+			}
+
 			$self: list.append($self, '#{$item}', $separator: comma);
 			$before: list.append($before, '#{$item} ~ *', $separator: comma);
 			$after: list.append($after, '~ #{$item}', $separator: comma);
