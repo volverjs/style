@@ -1007,8 +1007,13 @@ $-state-block: null;
 // it, `.block:not(.block--readonly) > .block__wrapper:has(...)`: under any
 // block, a readonly field inside one that is not readonly would take the
 // state. An element derived from `$control` is a child of the block, as its
-// entries say; one of `$element-controls` takes its `_combinator`. An alias is
-// nested as it is written, so one that does not start with `>` is not tied.
+// entries say, and one of `$element-controls` with `_combinator: '>'` too.
+// Where the place of a selector under the block is not known, an element of
+// `$element-controls` without that combinator or an alias that does not start
+// with `>`, the selector keeps the `:has()` on the block under an exception,
+// as before 0.1.40, which ties the exception to the block of the control and
+// which `check:has` rejects: give the element its combinator or its alias a
+// `>` to read the control on itself.
 @mixin spread-map-into-control-states(
 	$map,
 	$block,
@@ -1088,21 +1093,22 @@ $-state-block: null;
 					// The block of the exception is the one that owns the
 					// element (see above)
 					@if $exception != '' {
-						@if map.has-key($element-controls, $element) {
-							$element-combinator: map.get($map, 'element', $element, '_combinator');
-
-							@if $element-combinator {
-								$owner: '#{$element-combinator} ';
-							}
-						} @else {
+						@if not map.has-key($element-controls, $element) or map.get($map, 'element', $element, '_combinator') == '>' {
 							$owner: '> ';
 						}
 					}
 				}
 
+				// Under an exception, a selector whose place under the block
+				// is not known keeps the `:has()` on the block (see above)
+				$tied: $exception == '' or $has == '';
 				$element-selector: (
 					'#{$ancestor} #{$owner}#{$component-selector}__#{$element}#{$has}'
 				);
+
+				@if not $tied and $owner == '' {
+					$element-selector: ('#{$selector} #{$component-selector}__#{$element}');
+				}
 
 				// The alias is a second selector for the same element, not a
 				// descendant of the first, so the list is glued with a comma
@@ -1110,9 +1116,15 @@ $-state-block: null;
 				// with a space and compile them to one selector that matches
 				// a `.vv-input-text` nested inside its own element.
 				@if $alias {
+					$alias-selector: '#{$ancestor} #{$alias}#{$has}';
+
+					@if not $tied and string.index($alias, '>') != 1 {
+						$alias-selector: '#{$selector} #{$alias}';
+					}
+
 					$element-selector: list.append(
 						$element-selector,
-						('#{$ancestor} #{$alias}#{$has}')
+						($alias-selector)
 					);
 				}
 
