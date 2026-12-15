@@ -5,7 +5,9 @@ on:
     release:
         types: [published]
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages.
+# `id-token: write` also lets publish-npm authenticate to npm through trusted
+# publishing (see the job).
 permissions:
     contents: read
     pages: write
@@ -29,6 +31,12 @@ jobs:
     build:
         uses: ./.github/workflows/build.yml
 
+    # npm trusts this workflow, `main.yml` of volverjs/style, as the publisher
+    # of @volverjs/style: `npm publish` exchanges the OIDC token of the job for
+    # a publish token of its own and signs the provenance, with no npm token
+    # in the repository. Every version since 0.1.30-beta.1 went out this way,
+    # with `_npmUser` "GitHub Actions" and a `trustedPublisher`. It needs npm
+    # 11.5.1 or later, which Node 24 ships.
     publish-npm:
         needs: [build, analysis]
         runs-on: ubuntu-latest
@@ -42,8 +50,6 @@ jobs:
                   node-version: 24
                   registry-url: https://registry.npmjs.org/
             - run: npm publish $(ls *.tgz) --access=public --tag ${{ github.event.release.prerelease && 'next' || 'latest'}}
-              env:
-                  NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
 
     publish-gpr:
         needs: [build, analysis]
