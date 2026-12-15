@@ -9,9 +9,10 @@
 @use 'states' as *;
 
 // The suffixes the base map of the component being emitted gives its own
-// block, from its `_states` key, and that block: see `$-state-overrides` in
-// `_bem.scss`
+// block, from its `_states` key, those its elements read on themselves, and
+// that block: see `$-state-overrides` in `_bem.scss`
 $-state-overrides: ();
+$-state-element-overrides: ();
 $-state-block: null;
 
 // ============================================
@@ -104,8 +105,10 @@ $-state-block: null;
 
 		// The suffixes the base map gives its own block, as in the light walk
 		$outer-state-overrides: $-state-overrides;
+		$outer-state-element-overrides: $-state-element-overrides;
 		$outer-state-block: $-state-block;
 		$-state-overrides: state-overrides($base-map, $selector) !global;
+		$-state-element-overrides: state-element-overrides($base-map, $selector) !global;
 		$-state-block: $selector !global;
 
 		// Block styles (base attributes, ignoring nested structures)
@@ -172,6 +175,7 @@ $-state-block: null;
 		}
 
 		$-state-overrides: $outer-state-overrides !global;
+		$-state-element-overrides: $outer-state-element-overrides !global;
 		$-state-block: $outer-state-block !global;
 	}
 }
@@ -250,20 +254,78 @@ $-state-block: null;
 // time, the way the light walk nests an element or an alias under a modifier
 // @param {String|List} $parents - Selector list
 // @param {String} $child - Descendant, possibly starting with a combinator
+// @param {String} $combinator [null] - `_combinator` of the element, between
+//   each parent and the child
 // @return {List} Comma separated list of selector strings
-@function -theme-nest($parents, $child) {
+@function -theme-nest($parents, $child, $combinator: null) {
 	$result: ();
 
 	@each $item in selector.parse($parents) {
+		@if $combinator {
+			$item: '#{$item} #{$combinator}';
+		}
+
 		$result: list.append($result, '#{selector.nest($item, $child)}', $separator: comma);
 	}
 
 	@return $result;
 }
 
+// A key the walk reads instead of emitting (`_combinator`, `_alias`) of an
+// element, where the light walk finds it: on the element of the theme map,
+// on the element at the same place in the base map (`$base-scope`, the
+// modifier or the state the theme map is walking), then on the element of the
+// map that owns it, `$base-owner`: the root of the base map, or for the
+// elements of a state of an element (`.block__wrapper__hint`) that element,
+// as the light walk restarts its `$original` there. An empty string is a
+// value and stops the search, as in the light walk.
+// @param {String} $key - Key of the element map
+// @param {String} $el-name - Element name
+// @param {Map} $el-value - Element map of the theme
+// @param {Map} $base-scope - Base map at the level the theme map is walking
+// @param {Map} $base-owner - Base map of the block or element that owns it
+// @param {Map} $base-map - Base map of the component
+// @return {*} The value, or null
+@function -theme-element-meta($key, $el-name, $el-value, $base-scope, $base-owner, $base-map) {
+	$value: map.get($el-value, $key);
+
+	@if not $value and meta.type-of($base-scope) == 'map' {
+		$value: map.get($base-scope, 'element', $el-name, $key);
+	}
+
+	@if not $value {
+		$owner: $base-owner or $base-map;
+
+		@if meta.type-of($owner) == 'map' {
+			$value: map.get($owner, 'element', $el-name, $key);
+		}
+	}
+
+	@return $value;
+}
+
+// The map at `$key` > `$name` of a base scope, `()` when the base map has none
+@function -theme-base-child($base-scope, $key, $name) {
+	@if meta.type-of($base-scope) != 'map' {
+		@return ();
+	}
+
+	$child: map.get($base-scope, $key, $name);
+
+	@if meta.type-of($child) != 'map' {
+		@return ();
+	}
+
+	@return $child;
+}
+
 // Spread modifiers for theme (no @extend)
-@mixin _theme-spread-modifiers($map, $prefix, $block, $parent-selector: null, $base-map: (), $bps: (xxs: 0), $zero-specificity: true) {
+// `$base-scope` is the map of the base at the level of `$map`, the root of the
+// base map or the base modifier around a nested one, so that an element reads
+// the `_combinator` and `_alias` the base gives it under that modifier.
+@mixin _theme-spread-modifiers($map, $prefix, $block, $parent-selector: null, $base-map: (), $base-scope: null, $bps: (xxs: 0), $zero-specificity: true) {
 	@each $mod-name, $mod-value in $map {
+		$base-mod: -theme-base-child($base-scope or $base-map, 'modifier', $mod-name);
 		$mod-selector: '#{$block}#{$block}--#{$mod-name}';
 
 		@if $parent-selector {
@@ -288,6 +350,7 @@ $-state-block: null;
 				$block: $block,
 				$parent-selector: $mod-selector,
 				$base-map: $base-map,
+				$base-scope: $base-mod,
 				$bps: $bps,
 				$zero-specificity: $zero-specificity
 			);
@@ -301,6 +364,7 @@ $-state-block: null;
 				$block: $block,
 				$parent-selector: $mod-selector,
 				$base-map: $base-map,
+				$base-scope: $base-mod,
 				$bps: $bps,
 				$zero-specificity: $zero-specificity
 			);
@@ -314,6 +378,7 @@ $-state-block: null;
 				$block: $block,
 				$parent-selector: $mod-selector,
 				$base-map: $base-map,
+				$base-scope: $base-mod,
 				$bps: $bps,
 				$zero-specificity: $zero-specificity
 			);
@@ -326,11 +391,45 @@ $-state-block: null;
 // `$base-map` is threaded down to find it: without it a dark override reached
 // `.block__element` alone and missed the plain markup the alias is there for.
 // Under a parent (a modifier, a state) the element and its alias are nested
-// under every selector of the parent, like the light walk does.
-@mixin _theme-spread-elements($map, $prefix, $block, $parent-selector: null, $base-map: (), $bps: (xxs: 0), $zero-specificity: true) {
+// under every selector of the parent, like the light walk does, the element
+// through its `_combinator` and the alias as it is written. Nested as a
+// descendant, the dark rule of a modifier also reached the element of a block
+// of the same kind inside the modified one, which the light rule leaves out.
+// Under a state whose `_states` gives elements a suffix of their own, those
+// elements take the classes of the state, `$state-classes`, and the selector
+// the state compounds onto, `$state-base`, with their suffix, as in
+// `spread-map-into-elements`. `_combinator` and `_alias` are read where the
+// light walk reads them, under the same modifier or state of the base map
+// first (`-theme-element-meta`).
+@mixin _theme-spread-elements(
+	$map,
+	$prefix,
+	$block,
+	$parent-selector: null,
+	$base-map: (),
+	$base-scope: null,
+	$base-owner: null,
+	$bps: (xxs: 0),
+	$zero-specificity: true,
+	$state-classes: null,
+	$state-base: null,
+	$state-suffixes: ()
+) {
 	@each $el-name, $el-value in $map {
 		$el-selector: '#{$block}__#{$el-name}';
-		$alias: map.get($el-value, '_alias') or map.get($base-map, 'element', $el-name, '_alias');
+		$base-element: -theme-base-child($base-scope or $base-owner or $base-map, 'element', $el-name);
+		$alias: -theme-element-meta('_alias', $el-name, $el-value, $base-scope, $base-owner, $base-map);
+		$combinator: -theme-element-meta('_combinator', $el-name, $el-value, $base-scope, $base-owner, $base-map);
+		$own-suffixes: map.get($state-suffixes, $el-name);
+		$parent: $parent-selector;
+
+		@if $own-suffixes {
+			$parent: $state-classes;
+
+			@if map.has-key($el-value, 'state') {
+				@error '`#{$el-name}` reads a state of `#{$block}` through its own suffix in `_states`, and a state of `#{$el-name}` under it would follow that suffix: style it outside that state';
+			}
+		}
 
 		// `&` in an alias stands for the block, as in the light walk
 		@if $alias {
@@ -340,11 +439,19 @@ $-state-block: null;
 		$selectors: $el-selector;
 		$alias-selectors: null;
 
-		@if $parent-selector {
-			$selectors: -theme-nest($parent-selector, $el-selector);
+		@if $parent {
+			$selectors: -theme-nest($parent, $el-selector, $combinator);
 
 			@if $alias {
-				$alias-selectors: -theme-nest($parent-selector, $alias);
+				$alias-selectors: -theme-nest($parent, $alias);
+			}
+
+			@each $suffix in $own-suffixes or () {
+				$selectors: list.join($selectors, -theme-suffix(-theme-nest($state-base, $el-selector, $combinator), $suffix), $separator: comma);
+
+				@if $alias {
+					$alias-selectors: list.join($alias-selectors, -theme-suffix(-theme-nest($state-base, $alias), $suffix), $separator: comma);
+				}
 			}
 		} @else if $alias {
 			$alias-selectors: '#{$block} #{$alias}';
@@ -370,6 +477,8 @@ $-state-block: null;
 				$parent-selector: $selectors,
 				$alias-selector: $alias-selectors,
 				$base-map: $base-map,
+				$base-scope: $base-element,
+				$base-owner: $base-element,
 				$bps: $bps,
 				$zero-specificity: $zero-specificity
 			);
@@ -413,8 +522,11 @@ $-state-block: null;
 // `$parent-selector` is the selector the state compounds onto (the block, a
 // modifier, an element, possibly a list of them) and `$alias-selector` the
 // alias of an element, which takes the `.state` class and the suffixes like
-// the light walk gives it, but not the `--state` modifier.
-@mixin _theme-spread-states($map, $prefix, $block, $parent-selector: null, $alias-selector: null, $base-map: (), $bps: (xxs: 0), $zero-specificity: true) {
+// the light walk gives it, but not the `--state` modifier. `$base-scope` is
+// the map of the base at the level of `$map`, as in `_theme-spread-modifiers`,
+// and `$base-owner` the base map of the element whose states these are, if
+// any (see `-theme-element-meta`).
+@mixin _theme-spread-states($map, $prefix, $block, $parent-selector: null, $alias-selector: null, $base-map: (), $base-scope: null, $base-owner: null, $bps: (xxs: 0), $zero-specificity: true) {
 	@each $state-name, $state-value in $map {
 		@if list.index($valid-states, $state-name) {
 			$base: $block;
@@ -439,11 +551,14 @@ $-state-block: null;
 			// the `:has()` of its parent in these classes too
 			@include _theme-rule($state-value, $state-selectors, $prefix, $zero-specificity);
 
-			// The suffixes the base map gives a state of its own block
+			// The suffixes the base map gives a state of its own block, and
+			// those of the elements that read it on themselves
 			$overrides: ();
+			$element-suffixes: ();
 
 			@if $-state-block and '#{$block}' == '#{$-state-block}' {
 				$overrides: $-state-overrides;
+				$element-suffixes: map.get($-state-element-overrides, $state-name) or ();
 			}
 
 			// The selectors the state reads from the DOM, from the table the
@@ -474,8 +589,13 @@ $-state-block: null;
 					$block: $block,
 					$parent-selector: list.join($state-selectors, $suffix-selectors, $separator: comma),
 					$base-map: $base-map,
+					$base-scope: -theme-base-child($base-scope or $base-owner or $base-map, 'state', $state-name),
+					$base-owner: $base-owner,
 					$bps: $bps,
-					$zero-specificity: $zero-specificity
+					$zero-specificity: $zero-specificity,
+					$state-classes: $state-selectors,
+					$state-base: $base,
+					$state-suffixes: $element-suffixes
 				);
 			}
 		}

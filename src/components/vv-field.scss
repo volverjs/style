@@ -14,13 +14,15 @@ $component-map: $vv-field;
 	$bps: $breakpoints
 );
 
-// disabled and readonly, from the attribute of the control
+// disabled and readonly, from the attribute of the control, which the wrapper
+// holds and reads on itself
 @include spread-map-into-control-states(
 	$map: $component-map,
 	$block: $component-name,
 	$control: '.#{$component-name}__control',
 	$states: ('disabled', 'readonly'),
-	$zero-specificity: $zero-specificity-for-components
+	$zero-specificity: $zero-specificity-for-components,
+	$element-controls: (wrapper: '&__control')
 );
 
 // content before and after the control, see the mixin. The toolbar comes

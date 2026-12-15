@@ -19,6 +19,15 @@
 // values do not reach. `inherit` is plain for a related reason: written into a
 // custom property, a CSS-wide keyword applies to the property itself.
 $vv-item: (
+	// The title of a chosen row reads `pressed-within` from the entry around
+	// it, so that no `:has()` comes before it: the block keeps the shared
+	// suffix, `:has(> [aria-pressed="true"])`. `:where()` keeps the specificity
+	// that suffix gave the title.
+	_states: (
+		pressed-within: (
+			title: ':is(:where(&) > [aria-pressed="true"] *)',
+		),
+	),
 	display: flex,
 	align-items: stretch,
 	// A floor, so a row holding a short name and one holding a wrapped title

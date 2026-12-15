@@ -258,5 +258,9 @@ docs use `useDark({ attribute: 'class', valueDark: 'theme theme--dark', valueLig
   readonly is the modifier. Hints are linked with `aria-describedby`, labels have `for`.
 - Dialogs have the `__wrapper` article; range inputs have `--input-range-progress`.
 - Colors are tokens, not hex, so the dark theme keeps working.
+- No `:has()` before a descendant on a high container (`.page:has(.x) .content`): in Chrome
+  each such rule puts its subject in the invalidation set the whole page shares and restyles
+  below the anchor, at each DOM change, every element those rules reach. Put it on the
+  subject with a custom property the descendants read (scss.md).
 - Text in a color is a `-readable` role, text on a fill its `-contrast`, a bar or a ring
   its `-graphic`: never a shade, which stops reading with a light brand or in the dark.

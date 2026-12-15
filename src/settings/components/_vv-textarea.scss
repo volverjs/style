@@ -4,9 +4,15 @@ $vv-textarea: (
 	// readonly states read it: the shared `:not(:has(*:placeholder-shown))` also
 	// read an input with a placeholder in the content of a slot, and kept a
 	// floating field from looking dirty. `:where()` keeps the specificity of the
-	// shared suffix under `$zero-specificity-for-components: false`.
+	// shared suffix under `$zero-specificity-for-components: false`. The
+	// elements of the state read it on themselves, as in `$vv-input-text`.
 	_states: (
-		dirty: ':not(:has(> :where(&__wrapper) > :placeholder-shown, > :where(&__wrapper) > :where(&__inner) > :placeholder-shown))',
+		dirty: (
+			'&': ':not(:has(> :where(&__wrapper) > :placeholder-shown, > :where(&__wrapper) > :where(&__inner) > :placeholder-shown))',
+			label: ':not(:has(~ :where(&__wrapper) > :placeholder-shown, ~ :where(&__wrapper) > :where(&__inner) > :placeholder-shown))',
+			inner: ':not(:has(> :placeholder-shown))',
+			input: ':not(:placeholder-shown)',
+		),
 	),
 	display: var(--input-display),
 	flex: var(--input-flex),

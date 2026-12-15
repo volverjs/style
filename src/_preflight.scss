@@ -288,11 +288,17 @@
 				@extend %vv-progress !optional;
 			}
 
-			// checkbox
+			// checkbox. The legend reads the checkboxes after it on itself:
+			// `fieldset:has(input[type=checkbox]) legend` put `legend` in the
+			// invalidation set of `:has()` that the whole page shares (AGENTS.md),
+			// and gave the legend of a group of radios inside the fieldset the
+			// look of a group of checkboxes.
 			&:where(fieldset:has(input[type='checkbox'])) {
 				@extend %vv-checkbox-group !optional;
+			}
 
-				:where(legend) {
+			&:where(fieldset) {
+				:where(legend:has(~ input[type='checkbox'], ~ * input[type='checkbox'])) {
 					@extend %vv-checkbox-group__legend !optional;
 				}
 			}
@@ -364,11 +370,13 @@
 				@extend %vv-checkbox--disabled !optional;
 			}
 
-			// radio
+			// radio, as the checkbox above
 			&:where(fieldset:has(input[type='radio'])) {
 				@extend %vv-radio-group !optional;
+			}
 
-				:where(legend) {
+			&:where(fieldset) {
+				:where(legend:has(~ input[type='radio'], ~ * input[type='radio'])) {
 					@extend %vv-radio-group__legend !optional;
 				}
 			}

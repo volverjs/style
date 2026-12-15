@@ -30,13 +30,25 @@ compiled with `$zero-specificity-for-components: false`. `spread-map-into-contro
 takes `&` in its `$control` too, and a list of them, relative to the block inside `:has()`:
 `> :where(&__wrapper) > input` reads the state of the control of the field, where a wrapper
 looked up anywhere in the block also finds the one of a field of the same type in a slot, and
-dims the field when that one is disabled. An `&` inside quotes or escaped as `\&`
+dims the field when that one is disabled. The elements of those states read the control on
+themselves, relative to the element: the mixin derives it when every entry of `$control`
+starts with the element, and `$element-controls` gives it for an element the control is not in
+(the `drop-area` of `vv-input-file`, before the wrapper) or one that an entry does not start
+with. An element that neither reaches keeps the `:has()` on the block, before the element,
+which `check:has` rejects. An `&` inside quotes or escaped as `\&`
 stays a character (`resolve-block` in `_functions.scss`). `_states`, at the root of a map,
 gives the states of its block their own suffix, with `&` for the block, where the table of
 `_states.scss` is shared by every map, those of applications included: `vv-input-text` and
 `vv-textarea` read `dirty` from the placeholder of their own control. It reaches a state of
 the block under any modifier, not the state of an element, and only through
 `spread-map-into-bem` and `spread-theme-component`; several suffixes for one state go in a list.
+A state can also take a map, with the suffix of the block under `'&'` and one for each element
+of the state that reads the state on itself: `dirty` gives the label of a field
+`:not(:has(~ :where(&__wrapper) > :placeholder-shown, ...))` and its input
+`:not(:placeholder-shown)`, and `pressed-within` gives the title of `vv-item` the entry around
+it. A suffix of an element holds for the structure of the component (a label before the
+wrapper), an element without one keeps the suffix of the block before it, and an element with
+one cannot have states of its own under that state: the build stops with an error.
 `_option`, in a modifier of `$vv-dropdown` (`quiet`), is the look of the options under that
 modifier: the entry of `vv-dropdown-option` emits it through the `$context` of
 `spread-map-into-bem`, after the option's own rules, since the dropdown and the option load
@@ -170,9 +182,26 @@ outputs: that is what tells you which rules moved.
   elements after a rule is deleted from the CSSOM, so deleting and re-adding rules in one page
   gives every rule the cost of the worst one. Measure with a `:has()` of an application on a high
   container in the page, and buttons and icons under it: without it most of this does not show.
-  Still open: `field-row` reaches the control as a bare `input` or `select` too, for markup
-  without its element, which puts those tags in the set; `check:has` lets the tags of form
-  controls pass, and what they cost in a page of many fields under a high anchor is not measured.
+  Since 0.1.40 no `:has()` of the library sits before the subject of its rule, and `check:has`
+  fails on any that does. With the four shapes above gone, the fields still put their controls,
+  labels and wrappers in the set, through the rows of `field-row`, the states of their elements
+  and the floating label: in Chrome at 4x CPU throttle, a page of 56 fields and 100 checkboxes
+  under `.page:has(.x) .y` restyled 671 elements, about 77 ms, at each rewrite of a region of
+  the page with 0.1.39, and restyles 11, about 2 ms, with 0.1.40, against 10 without the rule
+  of the application. Removing a tag or a class from one rule gains nothing while another rule
+  still brings it: only an empty set keeps the page out. A condition goes on the element the
+  rule styles: `parent-has-child()` for a child of a row (`.row > .x` with it compiles to
+  `.row > .x:is(.before, .before ~ *, :has(~ .before))`, which matches what
+  `.row:has(> .before) > .x` matched), a sibling combinator or a `:has(~ ...)` for an element that comes
+  before the one it reads (the floating label reads the wrapper after it), the map form of
+  `_states` for the elements of a state of the block, and `$element-controls` for those of the
+  control states. Rewritten so, the selectors keep their specificity, except those of the rules
+  written by hand for the floating label with content before the control, on the control,
+  `__inner` and `input-before`: they weigh one class less, two for `input-before` itself, since
+  their `:has()` named the wrapper and the content that their path names again. Each relative form holds for the order of the DOM that
+  `@volverjs/ui-vue` and the docs use: the label before the wrapper, `input-before` before the
+  control, the drop area of `vv-input-file` before the wrapper. A `:has()` on the subject stays
+  free, with any feature: `label:has(input[type=checkbox])` is not in the shared set.
   And `spread-map-into-control-states` extends the placeholders of the `disabled` and `readonly`
   states, and of their elements, with `.block:has(...)` selectors: a `::placeholder` under those
   states in a map would come back with a `:has()` before it. No map has one today, and
@@ -209,7 +238,9 @@ outputs: that is what tells you which rules moved.
   in `__input-after`, styled it as the field and dimmed the field when it was disabled, and the
   shared suffix of `dirty` read an input with a placeholder there and kept the field from
   looking dirty. The fields now name their own control through `&` (see the top of this file):
-  a new alias, control or state of a field that owns slots should do the same. Still open:
+  a new alias, control or state of a field that owns slots should do the same. Since the
+  elements of the `dirty`, disabled and readonly states read the control on themselves, a field
+  in a slot no longer takes those states from the field around it either. Still open:
   with `--multiple`, an option in an `optgroup` of `vv-select` takes none of the styles of the
   options, which reach `select > option` alone, and a fix has to style the label of the group,
   keep the indent Firefox gives grouped options and the grey of a disabled group; and the dark
