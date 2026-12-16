@@ -7,21 +7,33 @@ on:
 
 jobs:
     build:
+        # The release is created with RELEASE_TAG_GITHUB_TOKEN, not with the
+        # GITHUB_TOKEN of the job: GitHub starts no workflow on an event made
+        # with the GITHUB_TOKEN, and `main.yml` publishes on `release: published`.
         permissions:
-            contents: write # to create release (yyx990803/release-tag)
+            contents: read
 
         name: Create Release
         runs-on: ubuntu-latest
         steps:
-            - name: Checkout code
-              uses: actions/checkout@master
-
+            # The release takes the tag as its name, and a tag with a letter
+            # after a digit and a dash (`v0.1.30-beta.1`) makes a prerelease,
+            # which `main.yml` publishes under `next`: the rules of the
+            # `yyx990803/release-tag` action this step replaces, which ran on
+            # Node 12 and is no longer updated.
             - name: Create Release for Tag
-              id: release_tag
-              uses: yyx990803/release-tag@master
               env:
-                  GITHUB_TOKEN: ${{ secrets.RELEASE_TAG_GITHUB_TOKEN }}
-              with:
-                  tag_name: ${{ github.ref }}
-                  body: |
-                      Please refer to [CHANGELOG.md](https://github.com/volverjs/style/blob/${{ contains(github.ref, 'beta') && 'develop' || 'main'}}/CHANGELOG.md) for details.
+                  GH_TOKEN: ${{ secrets.RELEASE_TAG_GITHUB_TOKEN }}
+                  TAG: ${{ github.ref_name }}
+                  CHANGELOG_BRANCH: ${{ contains(github.ref, 'beta') && 'develop' || 'main' }}
+              run: |
+                  prerelease=()
+                  if [[ "$TAG" =~ [0-9]-[a-z] ]]; then
+                      prerelease=(--prerelease)
+                  fi
+                  gh release create "$TAG" \
+                      --repo "$GITHUB_REPOSITORY" \
+                      --verify-tag \
+                      --title "$TAG" \
+                      --notes "Please refer to [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/$CHANGELOG_BRANCH/CHANGELOG.md) for details." \
+                      "${prerelease[@]}"

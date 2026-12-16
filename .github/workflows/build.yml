@@ -7,12 +7,12 @@ jobs:
     build:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v5
 
-            - uses: pnpm/action-setup@v4
+            - uses: pnpm/action-setup@v5
 
             - name: Use Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v6
               with:
                   node-version: 24
                   cache: 'pnpm'
@@ -55,7 +55,7 @@ jobs:
 
             - name: Upload artifact
               if: github.event_name == 'release'
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v6
               with:
                   name: package
                   path: '*.tgz'
@@ -65,10 +65,13 @@ jobs:
 
             - name: Setup GitHub Pages
               if: github.event_name == 'release'
-              uses: actions/configure-pages@v5
+              uses: actions/configure-pages@v6
 
+            # Since v4 the artifact leaves out hidden files. The only one the
+            # styleguide has is `.vite/ssr-manifest.json`, which the build of
+            # vite-ssg writes for itself and no page reads.
             - name: Upload styleguide
               if: github.event_name == 'release'
-              uses: actions/upload-pages-artifact@v3
+              uses: actions/upload-pages-artifact@v5
               with:
                   path: './styleguide'
