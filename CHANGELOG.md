@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.41] - 2026-12-16
+
+### Changed
+
+* The package reaches npm through trusted publishing alone. The publish job of `main.yml` no longer passes an npm token: `npm publish` exchanges the OIDC token of the job for a publish token of its own and signs the provenance, as it already did for every version since 0.1.24-beta.4, while the token it was still given only drew a warning from npm. The job now takes only the permissions it uses, `contents: read` and `id-token: write`, instead of those of GitHub Pages, and the package on npm requires two-factor authentication and disallows tokens, so no npm token can publish a version of it. `npm view @volverjs/style@<version> _npmUser` shows the trusted publisher.
+* Development dependencies updated with `ncu`, among them `vite` to 8.4.4, `eslint` to 10.17.0, `markdown-it` to 15.1.0, `postcss` to 8.5.35 and `prettier` to 3.10.3, and `vite-plugin-stylelint` to 7.0.0, the only major release. Version 7 is published as ESM alone, for Vite 8 and Stylelint 18, and resolves its `include` and `exclude` patterns against the Vite root. The documentation calls it with the defaults, which lint the files under `src/`, and the dev server still stops on a Stylelint error in one of them. `vue-router` moves to 5.7.1, and the documentation builds. The Depfu batch of 2026-12-12 moved `vite-plugin-stylelint` in `package.json` alone and left the lockfile behind, so its install with a frozen lockfile failed. The prebuilt `dist/` and `design-tokens.json` are identical byte for byte.
+
 ## [0.1.40] - 2026-12-15
 
 ### Added

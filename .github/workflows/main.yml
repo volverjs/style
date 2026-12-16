@@ -14,7 +14,9 @@ permissions:
 
 # Allow one concurrent deployment, and never cancel one that is running: a
 # publish stopped halfway leaves a release that is on npm but not on GitHub
-# Packages or Pages, or on none of them. A second release waits its turn.
+# Packages or Pages, or on none of them. A second release waits its turn,
+# but only one run can wait: a third release published while the second is
+# still waiting cancels the second, which then has to be run again.
 concurrency:
     group: 'pages'
     cancel-in-progress: false
@@ -29,9 +31,21 @@ jobs:
     build:
         uses: ./.github/workflows/build.yml
 
+    # npm trusts this workflow, `main.yml` of volverjs/style, as the publisher
+    # of @volverjs/style: `npm publish` exchanges the OIDC token of the job for
+    # a publish token of its own and signs the provenance, with no npm token
+    # passed to the job. Every version since 0.1.24-beta.4 went out this way,
+    # with `_npmUser` "GitHub Actions" and a `trustedPublisher`. Without
+    # `id-token: write` npm skips the exchange and fails on the placeholder
+    # token that setup-node writes in its `.npmrc`. It needs npm 11.5.1 or
+    # later, which every Node 24 since 24.5.0 ships. The job takes only the
+    # permissions it uses, not the Pages ones of the workflow.
     publish-npm:
         needs: [build, analysis]
         runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            id-token: write
         steps:
             - name: Download artifact
               uses: actions/download-artifact@v4
@@ -42,8 +56,6 @@ jobs:
                   node-version: 24
                   registry-url: https://registry.npmjs.org/
             - run: npm publish $(ls *.tgz) --access=public --tag ${{ github.event.release.prerelease && 'next' || 'latest'}}
-              env:
-                  NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}
 
     publish-gpr:
         needs: [build, analysis]
