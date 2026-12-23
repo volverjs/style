@@ -2,11 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.42] - 2026-12-23
+
+### Fixed
+
+* The `dialog` modifier of `vv-dropdown` shows a dropdown that is not a `<dialog>`. Its `close` state, which hides the dropdown, reads the absence of the `open` attribute, and only a `<dialog>` has one: the dropdown of `@volverjs/ui-vue` is a `<div>`, so `VvDropdown` and `VvCombobox` with the modifier opened with `display: none` and nothing appeared. The map now gives `close` a suffix of its own through `_states`, `:where(dialog):not([open])`, with `:where()` to keep the specificity of the shared one when the library is compiled with `$zero-specificity-for-components: false`. A closed `<dialog class="vv-dropdown vv-dropdown--dialog">` stays hidden as before, and the classes of the state, `vv-dropdown--close` and `close`, still hide any element. So does the `hidden` attribute, which the state now names, `[hidden]`, since the `display` of the modifier wins over the reset: an open `<dialog>` with `hidden` is hidden too. Static markup that toggled an `open` attribute on another element has to hide it with one of these. In the compiled CSS one selector of one rule changes, in `volver.css`, `components.css` and `components/vv-dropdown.css`. Checked in Chromium 160 and Firefox 162 on a native `<dialog>`, closed, open and closed again, on a `VvCombobox`, in the top layer too, and on a menu of `VvDropdown`.
+* The documentation says where the list of a `vv-dropdown` sits with the `dialog` modifier, centered at the bottom of the viewport, where it said in the middle, and with `mobile`, at the top. Only the text of the page changes.
+
 ## [0.1.41] - 2026-12-16
 
 ### Changed
 
-* The package reaches npm through trusted publishing alone. The publish job of `main.yml` no longer passes an npm token: `npm publish` exchanges the OIDC token of the job for a publish token of its own and signs the provenance, as it already did for every version since 0.1.24-beta.4, while the token it was still given only drew a warning from npm. The job now takes only the permissions it uses, `contents: read` and `id-token: write`, instead of those of GitHub Pages, and the package on npm requires two-factor authentication and disallows tokens, so no npm token can publish a version of it. `npm view @volverjs/style@<version> _npmUser` shows the trusted publisher.
+* The package reaches npm through trusted publishing alone. The publish job of `main.yml` no longer passes an npm token: `npm publish` exchanges the OIDC token of the job for a publish token of its own and signs the provenance, as it already did for every version since 0.1.24-beta.4, so the token it was still given went unused. The job now takes only the permissions it uses, `contents: read` and `id-token: write`, instead of those of GitHub Pages, and the package on npm requires two-factor authentication and disallows tokens, so no npm token can publish a version of it. `npm view @volverjs/style@<version> _npmUser` shows the trusted publisher.
 * Development dependencies updated with `ncu`, among them `vite` to 8.4.4, `eslint` to 10.17.0, `markdown-it` to 15.1.0, `postcss` to 8.5.35 and `prettier` to 3.10.3, and `vite-plugin-stylelint` to 7.0.0, the only major release. Version 7 is published as ESM alone, for Vite 8 and Stylelint 18, and resolves its `include` and `exclude` patterns against the Vite root. The documentation calls it with the defaults, which lint the files under `src/`, and the dev server still stops on a Stylelint error in one of them. `vue-router` moves to 5.7.1, and the documentation builds. The Depfu batch of 2026-12-12 moved `vite-plugin-stylelint` in `package.json` alone and left the lockfile behind, so its install with a frozen lockfile failed. The prebuilt `dist/` and `design-tokens.json` are identical byte for byte.
 
 ## [0.1.40] - 2026-12-15
