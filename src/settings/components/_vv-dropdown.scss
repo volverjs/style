@@ -1,4 +1,12 @@
 $vv-dropdown: (
+	// Only a `<dialog>` is closed without the `open` attribute: the dropdown of
+	// `@volverjs/ui-vue` is a `<div>`, which never has it, and the `dialog`
+	// modifier kept it hidden. `:where()` keeps the specificity of the shared
+	// suffix under `$zero-specificity-for-components: false`. `[hidden]` is
+	// named because the `display` of the modifier wins over the reset.
+	_states: (
+		close: (':where(dialog):not([open])', '[hidden]'),
+	),
 	--dropdown-border-radius: 0px,
 	--dropdown-custom-position: false,
 	position: relative,

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+* The `dialog` modifier of `vv-dropdown` shows a dropdown that is not a `<dialog>`. Its `close` state, which hides the dropdown, reads the absence of the `open` attribute, and only a `<dialog>` has one: the dropdown of `@volverjs/ui-vue` is a `<div>`, so `VvDropdown` and `VvCombobox` with the modifier opened with `display: none` and nothing appeared. The map now gives `close` a suffix of its own through `_states`, `:where(dialog):not([open])`, with `:where()` to keep the specificity of the shared one when the library is compiled with `$zero-specificity-for-components: false`. A closed `<dialog class="vv-dropdown vv-dropdown--dialog">` stays hidden as before, and the classes of the state, `vv-dropdown--close` and `close`, still hide any element. So does the `hidden` attribute, which the state now names, `[hidden]`, since the `display` of the modifier wins over the reset: an open `<dialog>` with `hidden` is hidden too. Static markup that toggled an `open` attribute on another element has to hide it with one of these. In the compiled CSS one selector of one rule changes, in `volver.css`, `components.css` and `components/vv-dropdown.css`. Checked in Chromium 160 and Firefox 162 on a native `<dialog>`, closed, open and closed again, on a `VvCombobox`, in the top layer too, and on a menu of `VvDropdown`.
+
 ## [0.1.41] - 2026-12-16
 
 ### Changed
