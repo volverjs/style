@@ -19,12 +19,12 @@ The `menu` role is used for lists of actions: each item is a `vv-dropdown-action
 <code-editor resource-folder="dropdown" resource-name="menu"></code-editor>
 
 ### Dialog
-With the `vv-dropdown--dialog` modifier, the dropdown is rendered as a dialog in the middle of the viewport.
+With the `vv-dropdown--dialog` modifier, the dropdown covers the viewport as a backdrop, with its list centered at the bottom.
 
 <code-editor resource-folder="dropdown" resource-name="dialog"></code-editor> 
 
 <div class="vv-alert vv-alert--callout vv-alert--info mb-lg">
   <div class="vv-alert__content">
-    The same effect applies below the <code>xs</code> breakpoint only with the <code>vv-dropdown--mobile</code> modifier.
+    The <code>vv-dropdown--mobile</code> modifier covers the viewport too, below the <code>xs</code> breakpoint only, with the list at the top and as wide as the viewport allows.
   </div>
 </div>
